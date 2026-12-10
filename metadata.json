@@ -1,0 +1,6 @@
+{
+  "name": "THOR por ANTHI",
+  "description": "Mandados y Mercadillos de Confianza en Barrio El Dorado (Floridablanca) y Mercadillo Parque San Pío (Bucaramanga).",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

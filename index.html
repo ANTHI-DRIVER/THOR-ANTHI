@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>THOR por ANTHI — Mandados y Mercadillos de Confianza</title>
+  <meta name="description" content="Mandados y Mercadillos de Confianza en Barrio El Dorado, Floridablanca." />
+  <meta property="og:title" content="THOR por ANTHI — Mandados y Mercadillos de Confianza" />
+  <meta property="og:description" content="Mensajería hiperlocal de confianza en 10 minutos, comercios reales del barrio y ofertas relámpago." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#14532D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="THOR por ANTHI" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+
+  <!-- Tipografía Editorial & Tabular -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet.js (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            mercado: {
+              bg: '#F0FDF4',
+              primary: '#16A34A',
+              forest: '#14532D',
+              gold: '#F59E0B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      background-color: #F0FDF4;
+      color: #14532D;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .leaflet-container {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: #DCFCE7;
+    }
+    .anthi-pin {
+      background: transparent;
+      border: none;
+    }
+    @keyframes sheetSlideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet-up {
+      animation: sheetSlideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-sheet-up { animation: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F0FDF4] text-slate-900 antialiased selection:bg-green-200 selection:text-green-950 relative">
+
+  <!-- Pantalla de Carga Oficial (THOR por ANTHI) -->
+  <div id="app-splash" class="fixed inset-0 z-50 bg-[#0A131F] flex flex-col items-center justify-center p-6 transition-opacity duration-300">
+    <div class="flex flex-col items-center text-center space-y-3">
+      <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-2xl bg-[#0A131F] p-1 flex items-center justify-center">
+        <img src="./logo.png" alt="THOR por ANTHI" class="w-full h-full object-contain rounded-xl" onerror="window.__thorLogoFallback && window.__thorLogoFallback(this);" />
+        <div class="hidden w-full h-full rounded-xl bg-[#0A131F] border border-cyan-400/70 p-2 items-center justify-center" aria-hidden="true">
+          <svg class="w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M60 8L102 22V56C102 82 84 101 60 112C36 101 18 82 18 56V22L60 8Z" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+            <rect x="40" y="34" width="40" height="22" rx="4" transform="rotate(-18 60 45)" fill="#CBD5E1" stroke="#F59E0B" stroke-width="2.5"/>
+            <path d="M54 54L46 72" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+            <path d="M24 72H96L90 92H30L24 72Z" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+            <text x="60" y="86" text-anchor="middle" fill="#FACC15" font-size="14" font-weight="800" font-family="sans-serif">THOR</text>
+          </svg>
+        </div>
+      </div>
+      <p class="font-display font-bold text-sm text-cyan-200 tracking-wide">Mandados y Mercadillos de Confianza</p>
+      <div class="w-32 h-1 bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-full w-2/3 bg-gradient-to-r from-cyan-400 to-amber-400 rounded-full animate-pulse"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marca de Agua Discreta Oficial -->
+  <div class="fixed inset-0 pointer-events-none select-none z-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
+    <img src="./logo.png" alt="" class="w-[280px] sm:w-[360px] h-[280px] sm:h-[360px] object-contain opacity-[0.04]" onerror="this.style.display='none';" />
+  </div>
+
+  <!-- Barra Superior Compacta (Verde Mercado + Emblema Oficial) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-green-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Emblema Oficial ./logo.png sin recorte (object-fit: contain) -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="shrink-0">
+          <img src="./logo.png" alt="THOR por ANTHI" class="w-12 h-12 rounded-xl object-contain bg-[#0A131F] p-0.5 shadow" style="object-fit: contain;" onerror="window.__thorLogoFallback && window.__thorLogoFallback(this);" />
+          <div class="hidden w-12 h-12 rounded-xl bg-[#0A131F] border border-cyan-400/70 p-1 shadow items-center justify-center" aria-hidden="true">
+            <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 4L54 11.5V30C54 44.2 44.3 54.4 32 59.5C19.7 54.4 10 44.2 10 30V11.5L32 4Z" fill="#0F172A" stroke="#38BDF8" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M31.5 32L23.5 49.5" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+              <g transform="rotate(24 34 25)">
+                <rect x="20" y="16" width="28" height="16" rx="3" fill="#CBD5E1" stroke="#F59E0B" stroke-width="2"/>
+              </g>
+              <path d="M16 37H48L45 48H19L16 37Z" fill="#0F172A" stroke="#38BDF8" stroke-width="1.8"/>
+              <text x="32" y="45.5" text-anchor="middle" fill="#FACC15" font-size="8.5" font-weight="800" font-family="sans-serif">THOR</text>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#14532D] whitespace-nowrap">THOR por ANTHI</span>
+            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#16A34A] whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]" aria-hidden="true"></span>
+              <span id="sync-status-text">En vivo · Demo Local</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-green-900/75 font-medium truncate">Mandados y Mercadillos de Confianza</p>
+        </div>
+      </div>
+
+      <!-- Selector Rápido de Rol + Acceso Discreto Admin + PWA -->
+      <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <nav aria-label="Selector de rol" class="flex items-center bg-[#F0FDF4] p-1 rounded-xl border border-green-200 flex-1 sm:flex-initial">
+          <button type="button" data-role-btn="vecino" class="role-btn flex-1 sm:flex-initial min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">
+            1. Vecino
+          </button>
+          <button type="button" data-role-btn="tienda" class="role-btn flex-1 sm:flex-initial min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">
+            2. Tienda
+          </button>
+          <button type="button" data-role-btn="mensajero" class="role-btn flex-1 sm:flex-initial min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">
+            3. Mensajero
+          </button>
+        </nav>
+
+        <button id="btn-open-admin" type="button" data-role-btn="admin" class="role-btn min-h-[40px] px-2.5 py-1.5 rounded-xl border border-green-200 bg-white text-[#14532D] text-xs font-bold hover:bg-green-50 transition-colors whitespace-nowrap shrink-0">
+          Admin
+        </button>
+
+        <button id="pwa-install-btn" type="button" class="hidden min-h-[40px] px-3 py-1.5 rounded-xl bg-[#14532D] text-white text-xs font-semibold hover:bg-green-900 transition-colors whitespace-nowrap shrink-0 items-center gap-1.5">
+          <span>Instalar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Indicador de Conexión Offline -->
+  <div id="offline-banner" class="hidden bg-[#F59E0B] text-white text-xs font-semibold px-4 py-2 text-center">
+    Modo sin conexión — Mostrando datos guardados localmente.
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 pb-24">
+
+    <!-- ================= VISTA ROL 1: VECINO ================= -->
+    <section id="view-vecino" class="space-y-4">
+
+      <!-- Banner Superior: Ofertas Relámpago (Acentos Dorado/Ámbar) -->
+      <div class="bg-white rounded-2xl border border-green-200 p-3.5 sm:p-4 shadow-xs">
+        <div class="flex items-center justify-between gap-3 mb-2.5">
+          <div>
+            <h1 class="font-display font-bold text-sm sm:text-base text-[#14532D]">Ofertas Relámpago del Barrio</h1>
+            <p class="text-xs text-slate-600">Compras grupales con ruta directa · Aparta en 1 toque</p>
+          </div>
+          <span id="flash-count-label" class="text-xs font-bold text-[#F59E0B] whitespace-nowrap tabular-nums"></span>
+        </div>
+
+        <div id="flash-offers-carousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+
+      <!-- Layout Responsivo: Mapa + Seguimiento y Comercios -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Columna Izquierda (Mapa Interactivo del Barrio El Dorado) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-green-200 overflow-hidden shadow-xs">
+          <div class="px-4 py-3 bg-[#14532D] text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-sm sm:text-base">Mapa en Vivo · Barrio El Dorado</h2>
+              <p class="text-xs text-green-100">Toca un comercio para pedir, o toca el mapa para fijar tu punto de entrega</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-focus-dorado" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-semibold transition-colors whitespace-nowrap">
+                Centrar El Dorado
+              </button>
+              <button type="button" id="btn-my-location" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#F59E0B] hover:bg-amber-600 text-slate-950 text-xs font-bold transition-colors whitespace-nowrap inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+                </svg>
+                <span>Usar mi GPS actual</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <div id="barrio-map" class="w-full h-[350px] sm:h-[420px] lg:h-[490px] z-10 cursor-crosshair"></div>
+            <!-- Leyenda de categorías y estado de punto de entrega -->
+            <div class="px-3.5 py-2.5 bg-[#F0FDF4] border-t border-green-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>🏪 Tienda</span>
+                <span>🥑 Fruver</span>
+                <span>🛒 Super</span>
+                <span>🍺 Licorería</span>
+                <span>💊 Droguería</span>
+              </div>
+              <span id="map-location-hint" class="font-semibold text-[#14532D]">Toca el mapa para fijar "Mi punto de entrega"</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Seguimiento en Vivo + Comercios Sembrados -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- Tarjeta de Seguimiento en Vivo (cuando hay pedido activo) -->
+          <div id="vecino-live-tracking-container"></div>
+
+          <!-- Lista de Comercios Activos en el Barrio -->
+          <div class="bg-white rounded-2xl border border-green-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="font-display font-bold text-sm sm:text-base text-[#14532D]">Comercios en El Dorado</h2>
+                <p class="text-xs text-slate-600">Domicilio fijo del barrio: <span class="font-mono font-bold text-[#16A34A] tabular-nums">$3.500 COP</span></p>
+              </div>
+              <span id="vecino-stores-count" class="text-xs font-bold text-[#16A34A] whitespace-nowrap">0 activos</span>
+            </div>
+            <div id="vecino-stores-list" class="space-y-2.5">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+
+          <!-- Historial Reciente Vecino -->
+          <div id="vecino-orders-history" class="bg-white rounded-2xl border border-green-200 p-4 hidden">
+            <h3 class="font-display font-bold text-sm text-[#14532D] mb-2">Pedidos recientes</h3>
+            <div id="vecino-orders-history-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA ROL 2: TIENDA (ACCESO POR CÓDIGO) ================= -->
+    <section id="view-tienda" class="hidden space-y-4">
+
+      <!-- Puerta de Ingreso por Código Único -->
+      <div id="tienda-auth-gate" class="max-w-lg mx-auto bg-white rounded-3xl border border-green-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <h1 class="font-display font-bold text-xl text-[#14532D]">Ingreso de Comercio</h1>
+          <p class="text-xs text-slate-600">Ingresa el <strong>Código de Ingreso</strong> asignado por el Administrador para gestionar exclusivamente tu vitrina y ofertas.</p>
+        </div>
+
+        <form id="form-tienda-login" class="space-y-3">
+          <div>
+            <label for="input-tienda-code" class="block text-xs font-bold text-[#14532D] mb-1">Código de Ingreso</label>
+            <input id="input-tienda-code" type="text" required placeholder="Ej: THOR-4829" class="w-full min-h-[48px] px-3.5 rounded-xl border border-green-300 bg-[#F0FDF4]/50 text-base font-mono font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A]" />
+          </div>
+          <button type="submit" class="w-full min-h-[48px] rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold transition-colors">
+            Validar Código y Entrar
+          </button>
+        </form>
+
+        <!-- Ayuda visible solo en Modo Demo Local para verificación rápida -->
+        <div id="tienda-demo-codes-hint" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950 space-y-2">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+
+      <!-- Workspace Exclusivo del Comercio Autenticado -->
+      <div id="tienda-workspace" class="hidden space-y-4">
+        <div class="bg-[#14532D] text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div>
+            <p id="tienda-auth-category" class="text-xs font-semibold text-amber-300"></p>
+            <h1 id="tienda-auth-name" class="font-display font-bold text-lg sm:text-xl"></h1>
+            <p id="tienda-auth-meta" class="text-xs text-green-100 font-mono tabular-nums"></p>
+          </div>
+          <button id="btn-tienda-logout" type="button" class="min-h-[42px] px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold whitespace-nowrap transition-colors">
+            Cambiar Código / Salir
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Vitrina de Productos -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-green-200 p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display font-bold text-base text-[#14532D]">Gestión Rápida de Vitrina</h2>
+                <p class="text-xs text-slate-600">Alterna disponibilidad, ajusta precios al instante o agrega productos</p>
+              </div>
+              <button type="button" id="btn-toggle-add-product" class="min-h-[44px] px-4 py-2 rounded-xl bg-[#16A34A] text-white text-xs sm:text-sm font-bold hover:bg-green-700 transition-colors whitespace-nowrap">
+                + Agregar Producto
+              </button>
+            </div>
+
+            <!-- Formulario inline Agregar Producto -->
+            <form id="form-add-product" class="hidden bg-[#F0FDF4] border border-green-200 rounded-xl p-3.5 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-[#14532D] mb-1">Producto</label>
+                  <input id="new-prod-nombre" type="text" required placeholder="Ej: Huevos AA x12" class="w-full min-h-[44px] px-3 rounded-lg border border-green-300 bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-[#14532D] mb-1">Precio ($ COP)</label>
+                  <input id="new-prod-precio" type="number" min="100" step="100" required placeholder="7500" class="w-full min-h-[44px] px-3 rounded-lg border border-green-300 bg-white text-sm font-mono tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-[#14532D] mb-1">Unidad</label>
+                  <input id="new-prod-unidad" type="text" required placeholder="cubeta / libra / und" class="w-full min-h-[44px] px-3 rounded-lg border border-green-300 bg-white text-sm" />
+                </div>
+              </div>
+              <div id="new-prod-maduracion-wrap" class="hidden">
+                <label class="block text-xs font-semibold text-[#14532D] mb-1">Nota de maduración (Fruver)</label>
+                <select id="new-prod-maduracion" class="w-full min-h-[44px] px-3 rounded-lg border border-green-300 bg-white text-sm">
+                  <option value="">No aplica</option>
+                  <option value="Para hoy">Para hoy</option>
+                  <option value="Para en 3 días">Para en 3 días</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-end gap-2">
+                <button type="button" id="btn-cancel-add-product" class="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100">Cancelar</button>
+                <button type="submit" class="min-h-[40px] px-4 py-1.5 rounded-lg bg-[#16A34A] text-white text-xs font-bold hover:bg-green-700">Guardar en Vitrina</button>
+              </div>
+            </form>
+
+            <div id="tienda-catalog-list" class="divide-y divide-green-100">
+              <!-- Lista dinámica de productos -->
+            </div>
+          </div>
+
+          <!-- Creador de Oferta Relámpago + Ventas del Día -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-green-200 p-4">
+              <h2 class="font-display font-bold text-base text-[#14532D]">Creador de Oferta Relámpago</h2>
+              <p class="text-xs text-slate-600 mb-3">Publica al instante en el mapa y el banner de todos los vecinos</p>
+
+              <form id="form-create-flash" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-[#14532D] mb-1">Producto o Combo en Oferta</label>
+                  <input id="flash-titulo" type="text" required placeholder="Ej: Cubeta de huevos AAA x30" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-[#14532D] mb-1">Descripción corta</label>
+                  <input id="flash-desc" type="text" required placeholder="Ej: Frescos recién llegados de granja" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-semibold text-[#14532D] mb-1">Precio ($)</label>
+                    <input id="flash-precio" type="number" min="500" step="100" required placeholder="12000" class="w-full min-h-[44px] px-2.5 rounded-xl border border-green-300 text-sm font-mono tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-[#14532D] mb-1">Stock</label>
+                    <input id="flash-stock" type="number" min="1" max="100" required value="10" class="w-full min-h-[44px] px-2.5 rounded-xl border border-green-300 text-sm font-mono tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-[#14532D] mb-1">Vigencia</label>
+                    <select id="flash-minutos" class="w-full min-h-[44px] px-2 rounded-xl border border-green-300 bg-white text-sm">
+                      <option value="30">30 min</option>
+                      <option value="45" selected>45 min</option>
+                      <option value="60">60 min</option>
+                      <option value="120">2 horas</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="w-full min-h-[46px] rounded-xl bg-[#F59E0B] text-slate-950 text-sm font-bold hover:bg-amber-600 transition-colors">
+                  Publicar Oferta Relámpago Ahora
+                </button>
+              </form>
+
+              <div id="tienda-active-flashes" class="mt-4 space-y-2"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-green-200 p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="font-display font-bold text-base text-[#14532D]">Ventas del Día</h2>
+                  <p class="text-xs text-slate-600">Pedidos generados por THOR por ANTHI</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[11px] text-slate-500">Total impulsado</p>
+                  <p id="tienda-sales-total" class="font-mono font-bold text-base text-[#16A34A] tabular-nums">$0</p>
+                </div>
+              </div>
+              <div id="tienda-sales-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA ROL 3: MENSAJERO ================= -->
+    <section id="view-mensajero" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-green-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-[#14532D] text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="5.5" cy="17.5" r="3.5"></circle>
+              <circle cx="18.5" cy="17.5" r="3.5"></circle>
+              <path d="M15 6h-5l-3 7h11l-2-7z"></path>
+              <path d="M15 6l2 5h4"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-base sm:text-lg text-[#14532D]">Radar del Mensajero</h1>
+            <p id="mensajero-profile-summary" class="text-xs text-slate-700 tabular-nums"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="mensajero-selector" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Mensajero:</label>
+          <select id="mensajero-selector" class="min-h-[44px] px-3 py-2 rounded-xl border border-green-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A]"></select>
+        </div>
+      </div>
+
+      <div id="mensajero-antimulti-alert" class="hidden rounded-2xl bg-amber-50 border border-[#F59E0B] p-3.5 text-amber-950 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+        <svg class="w-5 h-5 text-[#F59E0B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Completa tu entrega actual para mantener la garantía de 10 min</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-green-200 p-4">
+            <h2 class="font-display font-bold text-base text-[#14532D] mb-1">Servicio en Curso</h2>
+            <p class="text-xs text-slate-600 mb-3">Flujo de 3 pasos para cumplir la entrega de 10 minutos</p>
+            <div id="mensajero-active-order"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-green-200 p-4">
+            <h3 class="font-display font-bold text-sm text-[#14532D] mb-2">Entregas completadas</h3>
+            <div id="mensajero-completed-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-green-200 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-display font-bold text-base text-[#14532D]">Radar de Pedidos Disponibles</h2>
+              <p class="text-xs text-slate-600">Bloqueo atómico anti-duplicados · Prioridad de 30s para ≥ 4.5 ★</p>
+            </div>
+            <span id="mensajero-priority-badge" class="text-xs font-bold"></span>
+          </div>
+          <div id="mensajero-radar-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA PANEL ADMINISTRADOR (PIN 2026) ================= -->
+    <section id="view-admin" class="hidden space-y-4">
+      <!-- Gate PIN Maestro -->
+      <div id="admin-auth-gate" class="max-w-md mx-auto bg-white rounded-3xl border border-green-200 p-6 shadow-sm space-y-4">
+        <div>
+          <h1 class="font-display font-bold text-xl text-[#14532D]">Panel Administrador</h1>
+          <p class="text-xs text-slate-600">Ingresa el PIN maestro para sembrar comercios reales en El Dorado y emitir Códigos de Ingreso.</p>
+        </div>
+        <form id="form-admin-login" class="space-y-3">
+          <div>
+            <label for="input-admin-pin" class="block text-xs font-bold text-[#14532D] mb-1">PIN Maestro (por defecto: 2026)</label>
+            <input id="input-admin-pin" type="password" inputmode="numeric" required placeholder="••••" class="w-full min-h-[48px] px-3.5 rounded-xl border border-green-300 bg-[#F0FDF4]/50 text-base font-mono font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-[#16A34A]" />
+          </div>
+          <button type="submit" class="w-full min-h-[48px] rounded-xl bg-[#14532D] hover:bg-green-900 text-white text-sm font-bold transition-colors">
+            Desbloquear Administrador
+          </button>
+        </form>
+      </div>
+
+      <!-- Workspace Administrador Desbloqueado -->
+      <div id="admin-workspace" class="hidden space-y-4">
+        <div class="bg-[#14532D] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display font-bold text-lg">Administrador de Territorio · El Dorado</h1>
+            <p class="text-xs text-green-100">Toca cualquier punto del mapa para fijar coordenadas exactas y crear un comercio real</p>
+          </div>
+          <button id="btn-admin-logout" type="button" class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold">
+            Bloquear Admin
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Mapa Selector de Coordenadas -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-green-200 overflow-hidden">
+            <div class="px-4 py-3 border-b border-green-100 flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display font-bold text-sm sm:text-base text-[#14532D]">1. Toca el Mapa en El Dorado</h2>
+                <p id="admin-coords-display" class="text-xs font-mono text-[#16A34A] font-bold tabular-nums">Lat: 7.06550 · Lng: -73.09550</p>
+              </div>
+              <button type="button" id="btn-admin-center-map" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#F0FDF4] border border-green-300 text-[#14532D] text-xs font-bold">
+                Centrar
+              </button>
+            </div>
+            <div id="admin-map" class="w-full h-[320px] sm:h-[380px] z-10 cursor-crosshair"></div>
+          </div>
+
+          <!-- Formulario Crear Comercio -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-green-200 p-4 space-y-4">
+            <h2 class="font-display font-bold text-base text-[#14532D]">2. Registrar Comercio y Generar Código</h2>
+            <form id="form-admin-create-store" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-[#14532D] mb-1">Nombre del Comercio</label>
+                <input id="admin-store-name" type="text" required placeholder="Ej: Autoservicio El Dorado" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#14532D] mb-1">Categoría y Pin en el Mapa</label>
+                <select id="admin-store-category" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 bg-white text-sm font-semibold">
+                  <option value="tienda_barrio">🏪 Tienda de Barrio (Pin Verde)</option>
+                  <option value="fruver">🥑 Fruver / Verduras (Pin Lima/Naranja)</option>
+                  <option value="supermercado">🛒 Supermercado (Pin Azul)</option>
+                  <option value="licoreria">🍺 Licorería / Venta de Cerveza (Pin Ámbar/Dorado)</option>
+                  <option value="drogueria">💊 Droguería / Variedades (Pin Rojo/Cyan)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-[#14532D] mb-1">WhatsApp del Tendero</label>
+                  <input id="admin-store-whatsapp" type="tel" required placeholder="3101234567" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm font-mono tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#14532D] mb-1">Número Nequi</label>
+                  <input id="admin-store-nequi" type="tel" required placeholder="3101234567" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm font-mono tabular-nums" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#14532D] mb-1">Referencia / Dirección en El Dorado</label>
+                <input id="admin-store-barrio" type="text" required value="Barrio El Dorado, Floridablanca" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+              </div>
+
+              <button type="submit" class="w-full min-h-[48px] rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold transition-colors">
+                Sembrar Comercio y Generar Código THOR-XXXX
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Lista de Comercios Sembrados con Código de Ingreso + Copiar + WhatsApp -->
+        <div class="bg-white rounded-2xl border border-green-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-base text-[#14532D]">Comercios Registrados y Códigos de Ingreso</h2>
+            <span id="admin-stores-count" class="text-xs font-bold text-[#16A34A] tabular-nums">0 comercios</span>
+          </div>
+          <div id="admin-stores-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Botón Flotante "Mandado de Confianza" (solo visible en Rol Vecino) -->
+  <button id="btn-floating-confianza" type="button" class="fixed bottom-4 right-4 z-30 min-h-[50px] px-4 py-2.5 rounded-2xl bg-[#14532D] text-white shadow-lg hover:bg-green-900 active:scale-[0.98] transition-all flex items-center gap-2.5 text-sm font-bold border border-[#F59E0B]">
+    <svg class="w-5 h-5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      <path d="M9 12l2 2 4-4"></path>
+    </svg>
+    <span class="whitespace-nowrap">Mandado de Confianza</span>
+  </button>
+
+  <!-- Cierre de Marca y Pie de Página Discreto con Botón Reiniciar Demo -->
+  <footer class="relative z-10 bg-white border-t border-green-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <div class="flex items-center gap-3">
+        <img src="./logo.png" alt="THOR por ANTHI" class="w-10 h-10 rounded-xl object-contain bg-[#0A131F] p-0.5 shadow shrink-0" style="object-fit: contain;" onerror="window.__thorLogoFallback && window.__thorLogoFallback(this);" />
+        <div>
+          <p class="font-display font-bold text-[#14532D] text-xs">THOR por ANTHI · Mandados y Mercadillos de Confianza</p>
+          <p class="text-[11px] text-slate-500">Barrio El Dorado, Floridablanca · Red de comercios reales</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-reset-demo" type="button" class="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-green-300 text-[#14532D] hover:bg-green-50 font-semibold transition-colors whitespace-nowrap">
+          Reiniciar Demo
+        </button>
+        <div id="reset-confirm-box" class="hidden items-center gap-2">
+          <span class="text-slate-700 font-semibold">¿Limpiar todo?</span>
+          <button id="btn-reset-confirm" type="button" class="min-h-[36px] px-3 py-1 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700">Sí, reiniciar</button>
+          <button id="btn-reset-cancel" type="button" class="min-h-[36px] px-3 py-1 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= BOTTOM SHEET: PEDIDO EN COMERCIO ================= -->
+  <div id="store-sheet-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet-up bg-white w-full sm:max-w-xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-green-200">
+      <div class="w-10 h-1.5 bg-green-200 rounded-full mx-auto mt-2.5 mb-1 sm:hidden"></div>
+
+      <div class="px-4 sm:px-5 py-3 border-b border-green-100 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p id="sheet-store-type" class="text-xs font-bold text-[#16A34A]"></p>
+          <h2 id="sheet-store-name" class="font-display font-bold text-lg text-[#14532D] truncate"></h2>
+          <p id="sheet-store-meta" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="btn-close-store-sheet" type="button" aria-label="Cerrar panel" class="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-4">
+        <div id="sheet-catalog-section" class="space-y-2.5"></div>
+
+        <!-- Sección: Agregar producto manual con valor estimado -->
+        <div class="bg-[#F0FDF4] border border-green-200 rounded-2xl p-3.5 space-y-2.5">
+          <div>
+            <h3 class="font-display font-bold text-sm text-[#14532D]">Agregar producto manual con valor estimado</h3>
+            <p class="text-xs text-slate-600">Ej: 1 bolsa de leche $4.500 + 1 panela $3.000. El mensajero confirma el valor exacto en caja.</p>
+          </div>
+          <div class="grid grid-cols-12 gap-2">
+            <input id="manual-item-name" type="text" placeholder="Nombre del producto" class="col-span-6 min-h-[44px] px-3 rounded-xl border border-green-300 bg-white text-sm" />
+            <input id="manual-item-qty" type="number" min="1" value="1" placeholder="Cant" class="col-span-2 min-h-[44px] px-2 rounded-xl border border-green-300 bg-white text-sm text-center font-mono tabular-nums" />
+            <input id="manual-item-price" type="number" min="100" step="100" placeholder="$ Est." class="col-span-4 min-h-[44px] px-2.5 rounded-xl border border-green-300 bg-white text-sm font-mono tabular-nums" />
+          </div>
+          <button id="btn-add-manual-item" type="button" class="w-full min-h-[42px] rounded-xl bg-[#14532D] text-white text-xs font-bold hover:bg-green-900 transition-colors">
+            + Agregar ítem manual a la lista
+          </button>
+          <div id="manual-items-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Modalidad de Entrega -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-[#14532D]">Modalidad de entrega</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-modality="express" class="modality-btn min-h-[48px] px-3 py-2 rounded-xl border text-left transition-colors">
+              <span class="block text-xs font-bold">Express (10 min)</span>
+              <span class="block text-[11px] opacity-80">Entrega inmediata</span>
+            </button>
+            <button type="button" data-modality="programado_nocturno" class="modality-btn min-h-[48px] px-3 py-2 rounded-xl border text-left transition-colors">
+              <span class="block text-xs font-bold">Programado Nocturno</span>
+              <span class="block text-[11px] opacity-80">Mañana 9:00 AM - 11:00 AM</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Datos de Entrega del Vecino -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-[#14532D] mb-1">Tu nombre</label>
+            <input id="order-vecino-nombre" type="text" value="Laura Gómez" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#14532D] mb-1">Tu WhatsApp</label>
+            <input id="order-vecino-whatsapp" type="tel" value="3124567890" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm font-mono tabular-nums" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-[#14532D] mb-1">Dirección o referencia de entrega (El Dorado)</label>
+            <input id="order-direccion" type="text" value="Calle 105 # 24-18, Barrio El Dorado" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-[#14532D] mb-1">Notas (opcional)</label>
+            <input id="order-notas" type="text" placeholder="Ej: Dejar en portería / pago por Nequi" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3.5 bg-[#F0FDF4] border-t border-green-200 space-y-2.5">
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal Productos</span>
+            <span id="sheet-subtotal" class="font-mono font-semibold tabular-nums">$0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Domicilio Fijo Barrio</span>
+            <span class="font-mono font-semibold tabular-nums">$3.500</span>
+          </div>
+          <div class="flex justify-between text-sm font-bold text-[#14532D] pt-1 border-t border-green-200">
+            <span>Total Estimado</span>
+            <span id="sheet-total" class="font-mono text-[#16A34A] tabular-nums">$3.500</span>
+          </div>
+        </div>
+        <button id="btn-submit-store-order" type="button" class="w-full min-h-[48px] rounded-xl bg-[#16A34A] text-white text-sm font-bold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+          Confirmar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: MANDADO DE CONFIANZA ================= -->
+  <div id="confianza-modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet-up bg-white w-full sm:max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-green-200">
+      <div class="px-5 py-3.5 bg-[#14532D] text-white flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg">Mandado de Confianza</h2>
+          <p class="text-xs text-green-100">Llaves, efectivo o documentos · Solo mensajeros Sello &gt;4.5 ★</p>
+        </div>
+        <button id="btn-close-confianza" type="button" aria-label="Cerrar" class="min-h-[42px] min-w-[42px] rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-confianza" class="p-5 overflow-y-auto space-y-3.5">
+        <div class="bg-[#F0FDF4] border border-green-300 rounded-xl p-3 text-xs text-[#14532D] font-medium">
+          Asignación exclusiva a mensajeros verificados con <strong>Sello de Confianza (&gt;4.5 ★)</strong> y entrega directa garantizada.
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#14532D] mb-1.5">¿Qué envías?</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-confianza-tipo="Llaves" class="confianza-tipo-btn min-h-[44px] rounded-xl border border-[#16A34A] bg-[#F0FDF4] text-[#14532D] text-xs font-bold">Llaves</button>
+            <button type="button" data-confianza-tipo="Efectivo" class="confianza-tipo-btn min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">Efectivo</button>
+            <button type="button" data-confianza-tipo="Documentos" class="confianza-tipo-btn min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">Documentos</button>
+            <button type="button" data-confianza-tipo="Otro" class="confianza-tipo-btn min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">Otro</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#14532D] mb-1">Punto A (Recogida)</label>
+          <input id="confianza-punto-a" type="text" required value="Carrera 25 # 104-12, El Dorado" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#14532D] mb-1">Punto B (Entrega)</label>
+          <input id="confianza-punto-b" type="text" required value="Calle 106 # 22-40, Portería Torre 2" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-[#14532D] mb-1">Valor declarado ($ COP)</label>
+            <input id="confianza-valor" type="number" min="0" step="1000" required value="50000" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm font-mono tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#14532D] mb-1">Domicilio Seguro</label>
+            <div class="min-h-[44px] px-3 rounded-xl border border-green-200 bg-[#F0FDF4] flex items-center text-sm font-mono font-bold text-[#14532D] tabular-nums">$3.500 COP</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-[#14532D] mb-1">Tu nombre</label>
+            <input id="confianza-vecino-nombre" type="text" required value="Laura Gómez" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#14532D] mb-1">Tu WhatsApp</label>
+            <input id="confianza-vecino-whatsapp" type="tel" required value="3124567890" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm font-mono tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#14532D] mb-1">Detalle / Persona que recibe</label>
+          <input id="confianza-notas" type="text" placeholder="Ej: Entregar a Doña Martha en portería" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+        </div>
+
+        <button type="submit" class="w-full min-h-[48px] rounded-xl bg-[#16A34A] text-white text-sm font-bold hover:bg-green-700 transition-colors">
+          Solicitar Mensajero con Sello de Confianza
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CALIFICACIÓN OBLIGATORIA AL FINALIZAR ================= -->
+  <div id="rating-modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-sheet-up bg-white w-full max-w-md rounded-3xl shadow-2xl border border-green-200 p-5 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-[#F0FDF4] text-[#16A34A] border border-green-200 flex items-center justify-center mx-auto mb-2">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h2 class="font-display font-bold text-lg text-[#14532D]">¡Pedido Entregado!</h2>
+        <p id="rating-subtitle" class="text-xs text-slate-600">Califica obligatoriamente a tu mensajero para cuidar la confianza del barrio</p>
+      </div>
+
+      <div id="rating-stars-row" class="flex items-center justify-center gap-2"></div>
+
+      <div>
+        <p class="text-xs font-semibold text-slate-600 mb-2 text-center">Destaca su servicio (opcional):</p>
+        <div id="rating-chips-row" class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" data-chip="Súper rápido" class="rating-chip min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Súper rápido</button>
+          <button type="button" data-chip="Muy amable" class="rating-chip min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Muy amable</button>
+          <button type="button" data-chip="Productos bien escogidos" class="rating-chip min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Productos bien escogidos</button>
+        </div>
+      </div>
+
+      <div>
+        <input id="rating-comment" type="text" placeholder="Comentario adicional (opcional)" class="w-full min-h-[44px] px-3 rounded-xl border border-green-300 text-sm" />
+      </div>
+
+      <button id="btn-submit-rating" type="button" class="w-full min-h-[48px] rounded-xl bg-[#16A34A] text-white text-sm font-bold hover:bg-green-700 transition-colors">
+        Enviar Calificación y Finalizar
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: GUÍA INSTALACIÓN iOS SAFARI ================= -->
+  <div id="ios-install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-green-200 space-y-3">
+      <h3 class="font-display font-bold text-base text-[#14532D]">Instalar THOR por ANTHI en iPhone / iPad</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        1. Toca el botón <strong>Compartir</strong> en la barra inferior de Safari.<br />
+        2. Desliza y selecciona <strong>Agregar a inicio</strong> para usarla como app de pantalla completa.
+      </p>
+      <button id="btn-close-ios-modal" type="button" class="w-full min-h-[44px] rounded-xl bg-[#14532D] text-white text-xs font-semibold">Entendido</button>
+    </div>
+  </div>
+
+  <!-- Toast de Notificaciones -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 space-y-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- ================= LÓGICA MODULAR COMPLETA ================= -->
+  <script type="module">
+    /**
+     * =========================================================================
+     * 1. CONFIGURACIÓN FIREBASE v10 + MODO SIMULACIÓN LOCAL INSTANTÁNEO
+     * =========================================================================
+     * Pega tus credenciales de Firebase Console aquí para activar Firestore + Auth en tiempo real.
+     * Si `apiKey` está vacío, opera en Modo Simulación Local (LocalStorage + BroadcastChannel).
+     */
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const DOMICILIO_FIJO_BARRIO = 3500;
+    const ADMIN_MASTER_PIN = '2026';
+    const PILOT_CENTER = [7.0655, -73.0955];
+    const STORAGE_KEY = 'thor_anthi_pilot_v2';
+    const NEIGHBOR_PREF_KEY = 'thor_anthi_neighbor_pref_v2';
+
+    const STORE_CATEGORIES = {
+      tienda_barrio: {
+        label: 'Tienda de Barrio',
+        emoji: '🏪',
+        pinColor: '#16A34A',
+        badgeClass: 'bg-green-100 text-green-900 border-green-300'
+      },
+      fruver: {
+        label: 'Fruver / Verduras',
+        emoji: '🥑',
+        pinColor: '#EA580C',
+        badgeClass: 'bg-orange-100 text-orange-900 border-orange-300'
+      },
+      supermercado: {
+        label: 'Supermercado',
+        emoji: '🛒',
+        pinColor: '#2563EB',
+        badgeClass: 'bg-blue-100 text-blue-900 border-blue-300'
+      },
+      licoreria: {
+        label: 'Licorería / Venta de Cerveza',
+        emoji: '🍺',
+        pinColor: '#D97706',
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300'
+      },
+      drogueria: {
+        label: 'Droguería / Variedades',
+        emoji: '💊',
+        pinColor: '#DC2626',
+        badgeClass: 'bg-red-100 text-red-900 border-red-300'
+      }
+    };
+
+    // =========================================================================
+    // 2. DATOS SEMILLA LIMPIOS (MAPA LIMPIO SIN TIENDAS FICTICIAS QUEMADAS)
+    // =========================================================================
+    function createSeedData() {
+      return {
+        tiendas: [],
+        ofertas_relampago: [],
+        pedidos: [],
+        mensajeros: [
+          {
+            id: 'msg-carlos',
+            nombre: 'Carlos Mendoza',
+            placa: 'KJD-48F',
+            telefonoWhatsapp: '573105551234',
+            nequi: '3105551234',
+            estrellasPromedio: 4.8,
+            totalViajes: 42,
+            verificadoConfianza: true,
+            pedidoActivoId: null
+          },
+          {
+            id: 'msg-jhonatan',
+            nombre: 'Jhonatan Rueda',
+            placa: 'MNP-92G',
+            telefonoWhatsapp: '573155559876',
+            nequi: '3155559876',
+            estrellasPromedio: 4.3,
+            totalViajes: 11,
+            verificadoConfianza: false,
+            pedidoActivoId: null
+          }
+        ]
+      };
+    }
+
+    function generateAccessCode(existingStores) {
+      const used = new Set(existingStores.map(s => s.codigoAcceso));
+      let code = '';
+      do {
+        const num = Math.floor(1000 + Math.random() * 9000);
+        code = `THOR-${num}`;
+      } while (used.has(code));
+      return code;
+    }
+
+    // =========================================================================
+    // 3. MOTOR DE DATOS DUAL (FIRESTORE v10 REAL O SIMULACIÓN LOCAL INSTANTÁNEA)
+    // =========================================================================
+    class DataEngine {
+      constructor() {
+        this.mode = 'local';
+        this.state = this.loadLocalState();
+        this.listeners = new Set();
+        this.localMutex = false;
+        this.channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('thor_anthi_sync') : null;
+        this.fb = null;
+      }
+
+      loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tiendas) && Array.isArray(parsed.mensajeros)) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Error leyendo localStorage:', err);
+        }
+        const seed = createSeedData();
+        this.saveLocalState(seed, false);
+        return seed;
+      }
+
+      saveLocalState(nextState, broadcast = true) {
+        this.state = nextState;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        } catch (err) {
+          console.warn('Error guardando localStorage:', err);
+        }
+        if (broadcast && this.channel) {
+          this.channel.postMessage({ type: 'SYNC_STATE', state: nextState });
+        }
+        this.notify();
+      }
+
+      subscribe(fn) {
+        this.listeners.add(fn);
+        fn(this.state);
+        return () => this.listeners.delete(fn);
+      }
+
+      notify() {
+        for (const fn of this.listeners) {
+          fn(this.state);
+        }
+      }
+
+      async init() {
+        if (this.channel) {
+          this.channel.onmessage = (ev) => {
+            if (ev.data && ev.data.type === 'SYNC_STATE' && this.mode === 'local') {
+              this.state = ev.data.state;
+              this.notify();
+            }
+          };
+        }
+        window.addEventListener('storage', (ev) => {
+          if (ev.key === STORAGE_KEY && ev.newValue && this.mode === 'local') {
+            try {
+              this.state = JSON.parse(ev.newValue);
+              this.notify();
+            } catch {}
+          }
+        });
+
+        if (firebaseConfig.apiKey && firebaseConfig.apiKey.trim().length > 0) {
+          try {
+            const dynamicImport = new Function('u', 'return import(u)');
+            const [appMod, authMod, fsMod] = await Promise.all([
+              dynamicImport('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+              dynamicImport('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+              dynamicImport('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+            ]);
+
+            const app = appMod.initializeApp(firebaseConfig);
+            const auth = authMod.getAuth(app);
+            const db = fsMod.getFirestore(app);
+            await authMod.signInAnonymously(auth);
+
+            this.fb = { db, auth, fs: fsMod };
+            this.mode = 'firebase';
+
+            await this.seedFirestoreCouriersIfEmpty();
+            this.bindFirestoreListeners();
+            return;
+          } catch (err) {
+            console.error('Fallo conexión Firebase, usando Modo Simulación Local:', err);
+            this.mode = 'local';
+          }
+        }
+      }
+
+      async seedFirestoreCouriersIfEmpty() {
+        const { db, fs } = this.fb;
+        const msgSnap = await fs.getDocs(fs.collection(db, 'mensajeros'));
+        if (msgSnap.empty) {
+          const seed = createSeedData();
+          const batch = fs.writeBatch(db);
+          seed.mensajeros.forEach(m => batch.set(fs.doc(db, 'mensajeros', m.id), m));
+          await batch.commit();
+        }
+      }
+
+      bindFirestoreListeners() {
+        const { db, fs } = this.fb;
+        ['tiendas', 'ofertas_relampago', 'pedidos', 'mensajeros'].forEach(colName => {
+          fs.onSnapshot(fs.collection(db, colName), (snap) => {
+            const rows = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+            this.state = { ...this.state, [colName]: rows };
+            this.notify();
+          });
+        });
+      }
+
+      async createStore({ nombre, categoria, lat, lng, barrio, telefonoWhatsapp, nequi }) {
+        const id = 'tienda-' + Date.now();
+        const latestStores = this.mode === 'firebase' ? this.state.tiendas : this.loadLocalState().tiendas;
+        const codigoAcceso = generateAccessCode(latestStores);
+        const newStore = {
+          id,
+          nombre,
+          categoria,
+          tipo: 'comercio',
+          codigoAcceso,
+          lat: Number(lat),
+          lng: Number(lng),
+          barrio,
+          telefonoWhatsapp,
+          nequi,
+          activa: true,
+          catalogo: []
+        };
+
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          await fs.setDoc(fs.doc(db, 'tiendas', id), newStore);
+          return newStore;
+        }
+        const latest = this.loadLocalState();
+        latest.tiendas.push(newStore);
+        this.saveLocalState(latest);
+        return newStore;
+      }
+
+      async deleteStore(tiendaId) {
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          await fs.deleteDoc(fs.doc(db, 'tiendas', tiendaId));
+          return;
+        }
+        const latest = this.loadLocalState();
+        latest.tiendas = latest.tiendas.filter(t => t.id !== tiendaId);
+        this.saveLocalState(latest);
+      }
+
+      async createOrder(orderData) {
+        const id = 'PED-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + String(Date.now()).slice(-3);
+        const now = Date.now();
+        const newOrder = {
+          id,
+          tipo: orderData.tipo,
+          tiendaId: orderData.tiendaId || null,
+          tiendaNombre: orderData.tiendaNombre,
+          items: orderData.items || [],
+          valorCompra: Number(orderData.valorCompra || 0),
+          valorDomicilio: Number(orderData.valorDomicilio || DOMICILIO_FIJO_BARRIO),
+          totalGeneral: Number(orderData.valorCompra || 0) + Number(orderData.valorDomicilio || DOMICILIO_FIJO_BARRIO),
+          direccionEntrega: orderData.direccionEntrega,
+          destCoords: orderData.destCoords || null,
+          puntoRecogida: orderData.puntoRecogida || null,
+          valorDeclarado: orderData.valorDeclarado || null,
+          modalidad: orderData.modalidad || 'express',
+          franjaEntrega: orderData.modalidad === 'programado_nocturno' ? 'Mañana 9:00 AM - 11:00 AM' : 'Inmediato (10 min)',
+          notas: orderData.notas || '',
+          vecinoNombre: orderData.vecinoNombre,
+          vecinoWhatsapp: orderData.vecinoWhatsapp,
+          estado: 'pendiente',
+          mensajeroId: null,
+          mensajeroNombre: '',
+          mensajeroWhatsapp: '',
+          mensajeroNequi: '',
+          creadoEn: now,
+          prioridadHasta: now + 30000,
+          recogidoEn: null,
+          tiempoMetaMinutos: 10,
+          calificacion: null,
+          comentarioCalificacion: ''
+        };
+
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          await fs.setDoc(fs.doc(db, 'pedidos', id), newOrder);
+          return newOrder;
+        }
+
+        const latest = this.loadLocalState();
+        latest.pedidos.unshift(newOrder);
+        this.saveLocalState(latest);
+        return newOrder;
+      }
+
+      async reserveFlashOffer(offerId, { vecinoNombre, telefono, cantidad }) {
+        const qty = Number(cantidad);
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          return fs.runTransaction(db, async (tx) => {
+            const ref = fs.doc(db, 'ofertas_relampago', offerId);
+            const snap = await tx.get(ref);
+            if (!snap.exists()) throw new Error('Oferta no encontrada');
+            const offer = snap.data();
+            if (Date.now() > offer.expiraEn) throw new Error('Esta oferta relámpago ya expiró');
+            if (offer.stockRestante < qty) throw new Error('No hay suficiente stock disponible');
+            const nextReservas = [...(offer.reservas || []), { vecinoNombre, telefono, cantidad: qty, creadoEn: Date.now() }];
+            tx.update(ref, {
+              stockRestante: offer.stockRestante - qty,
+              reservas: nextReservas
+            });
+          });
+        }
+
+        if (this.localMutex) throw new Error('Operación en curso, intenta de nuevo');
+        this.localMutex = true;
+        try {
+          const latest = this.loadLocalState();
+          const idx = latest.ofertas_relampago.findIndex(o => o.id === offerId);
+          if (idx === -1) throw new Error('Oferta no encontrada');
+          const offer = latest.ofertas_relampago[idx];
+          if (Date.now() > offer.expiraEn) throw new Error('Esta oferta relámpago ya expiró');
+          if (offer.stockRestante < qty) throw new Error(`Solo quedan ${offer.stockRestante} unidades`);
+          offer.stockRestante -= qty;
+          offer.reservas = [...(offer.reservas || []), { vecinoNombre, telefono, cantidad: qty, creadoEn: Date.now() }];
+          this.saveLocalState(latest);
+        } finally {
+          this.localMutex = false;
+        }
+      }
+
+      async acceptOrderAtomic(pedidoId, mensajeroId) {
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          return fs.runTransaction(db, async (tx) => {
+            const pedRef = fs.doc(db, 'pedidos', pedidoId);
+            const msgRef = fs.doc(db, 'mensajeros', mensajeroId);
+            const [pedSnap, msgSnap] = await Promise.all([tx.get(pedRef), tx.get(msgRef)]);
+
+            if (!pedSnap.exists() || !msgSnap.exists()) throw new Error('Registro no encontrado');
+            const ped = pedSnap.data();
+            const msg = msgSnap.data();
+
+            if (ped.estado !== 'pendiente') throw new Error('Otro mensajero acaba de aceptar este pedido');
+            if (ped.modalidad !== 'programado_nocturno' && msg.pedidoActivoId) {
+              throw new Error('Completa tu entrega actual para mantener la garantía de 10 min');
+            }
+            if (ped.tipo === 'mandado_confianza' && (!msg.verificadoConfianza || msg.estrellasPromedio <= 4.5)) {
+              throw new Error('Mandado de Confianza exclusivo para Sello de Confianza (>4.5 ★)');
+            }
+            if (msg.estrellasPromedio < 4.5 && ped.prioridadHasta && Date.now() < ped.prioridadHasta) {
+              const secs = Math.ceil((ped.prioridadHasta - Date.now()) / 1000);
+              throw new Error(`En Acceso Prioritario (>4.5 ★) por ${secs}s más`);
+            }
+
+            tx.update(pedRef, {
+              estado: 'asignado',
+              mensajeroId: msg.id,
+              mensajeroNombre: msg.nombre,
+              mensajeroWhatsapp: msg.telefonoWhatsapp,
+              mensajeroNequi: msg.nequi
+            });
+            if (ped.modalidad !== 'programado_nocturno') {
+              tx.update(msgRef, { pedidoActivoId: ped.id });
+            }
+          });
+        }
+
+        if (this.localMutex) throw new Error('Conflicto de concurrencia, intenta de nuevo');
+        this.localMutex = true;
+        try {
+          const latest = this.loadLocalState();
+          const ped = latest.pedidos.find(p => p.id === pedidoId);
+          const msg = latest.mensajeros.find(m => m.id === mensajeroId);
+
+          if (!ped || !msg) throw new Error('Registro no encontrado');
+          if (ped.estado !== 'pendiente') throw new Error('Otro mensajero acaba de aceptar este pedido');
+
+          const activeExpressExists = latest.pedidos.some(p =>
+            p.mensajeroId === msg.id &&
+            p.modalidad !== 'programado_nocturno' &&
+            (p.estado === 'asignado' || p.estado === 'en_camino')
+          );
+          if (ped.modalidad !== 'programado_nocturno' && (msg.pedidoActivoId || activeExpressExists)) {
+            throw new Error('Completa tu entrega actual para mantener la garantía de 10 min');
+          }
+          if (ped.tipo === 'mandado_confianza' && (!msg.verificadoConfianza || msg.estrellasPromedio <= 4.5)) {
+            throw new Error('Mandado de Confianza exclusivo para mensajeros con Sello de Confianza (>4.5 ★)');
+          }
+          if (msg.estrellasPromedio < 4.5 && ped.prioridadHasta && Date.now() < ped.prioridadHasta) {
+            const secs = Math.ceil((ped.prioridadHasta - Date.now()) / 1000);
+            throw new Error(`Pedido en Acceso Prioritario (>4.5 ★) por ${secs}s`);
+          }
+
+          ped.estado = 'asignado';
+          ped.mensajeroId = msg.id;
+          ped.mensajeroNombre = msg.nombre;
+          ped.mensajeroWhatsapp = msg.telefonoWhatsapp;
+          ped.mensajeroNequi = msg.nequi;
+          if (ped.modalidad !== 'programado_nocturno') {
+            msg.pedidoActivoId = ped.id;
+          }
+          this.saveLocalState(latest);
+        } finally {
+          this.localMutex = false;
+        }
+      }
+
+      async markOrderPickedUp(pedidoId) {
+        const recogidoEn = Date.now();
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          await fs.updateDoc(fs.doc(db, 'pedidos', pedidoId), { estado: 'en_camino', recogidoEn });
+          return;
+        }
+        const latest = this.loadLocalState();
+        const ped = latest.pedidos.find(p => p.id === pedidoId);
+        if (ped) {
+          ped.estado = 'en_camino';
+          ped.recogidoEn = recogidoEn;
+          this.saveLocalState(latest);
+        }
+      }
+
+      async markOrderDelivered(pedidoId, mensajeroId) {
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          const batch = fs.writeBatch(db);
+          batch.update(fs.doc(db, 'pedidos', pedidoId), { estado: 'entregado' });
+          batch.update(fs.doc(db, 'mensajeros', mensajeroId), { pedidoActivoId: null });
+          await batch.commit();
+          return;
+        }
+        const latest = this.loadLocalState();
+        const ped = latest.pedidos.find(p => p.id === pedidoId);
+        const msg = latest.mensajeros.find(m => m.id === mensajeroId);
+        if (ped) ped.estado = 'entregado';
+        if (msg) msg.pedidoActivoId = null;
+        this.saveLocalState(latest);
+      }
+
+      async submitRating(pedidoId, estrellas, comentario) {
+        const ratingVal = Number(estrellas);
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          return fs.runTransaction(db, async (tx) => {
+            const pedRef = fs.doc(db, 'pedidos', pedidoId);
+            const pedSnap = await tx.get(pedRef);
+            if (!pedSnap.exists()) return;
+            const ped = pedSnap.data();
+            const msgRef = fs.doc(db, 'mensajeros', ped.mensajeroId);
+            const msgSnap = await tx.get(msgRef);
+            tx.update(pedRef, { calificacion: ratingVal, comentarioCalificacion: comentario });
+            if (msgSnap.exists()) {
+              const msg = msgSnap.data();
+              const prevTrips = Number(msg.totalViajes || 0);
+              const prevAvg = Number(msg.estrellasPromedio || 5);
+              const nextTrips = prevTrips + 1;
+              const nextAvg = Number((((prevAvg * prevTrips) + ratingVal) / nextTrips).toFixed(2));
+              tx.update(msgRef, {
+                totalViajes: nextTrips,
+                estrellasPromedio: nextAvg,
+                verificadoConfianza: nextAvg > 4.5
+              });
+            }
+          });
+        }
+
+        const latest = this.loadLocalState();
+        const ped = latest.pedidos.find(p => p.id === pedidoId);
+        if (!ped) return;
+        ped.calificacion = ratingVal;
+        ped.comentarioCalificacion = comentario;
+
+        const msg = latest.mensajeros.find(m => m.id === ped.mensajeroId);
+        if (msg) {
+          const prevTrips = Number(msg.totalViajes || 0);
+          const prevAvg = Number(msg.estrellasPromedio || 5);
+          const nextTrips = prevTrips + 1;
+          const nextAvg = Number((((prevAvg * prevTrips) + ratingVal) / nextTrips).toFixed(2));
+          msg.totalViajes = nextTrips;
+          msg.estrellasPromedio = nextAvg;
+          msg.verificadoConfianza = nextAvg > 4.5;
+        }
+        this.saveLocalState(latest);
+      }
+
+      async updateStoreCatalog(tiendaId, nextCatalog) {
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          await fs.updateDoc(fs.doc(db, 'tiendas', tiendaId), { catalogo: nextCatalog });
+          return;
+        }
+        const latest = this.loadLocalState();
+        const tienda = latest.tiendas.find(t => t.id === tiendaId);
+        if (tienda) {
+          tienda.catalogo = nextCatalog;
+          this.saveLocalState(latest);
+        }
+      }
+
+      async createFlashOffer({ tienda, titulo, descripcion, precioUnidad, stockTotal, minutos }) {
+        const id = 'flash-' + Date.now();
+        const offer = {
+          id,
+          titulo,
+          descripcion,
+          precioUnidad: Number(precioUnidad),
+          stockTotal: Number(stockTotal),
+          stockRestante: Number(stockTotal),
+          tiendaId: tienda.id,
+          tiendaNombre: tienda.nombre,
+          telefonoWhatsapp: tienda.telefonoWhatsapp,
+          expiraEn: Date.now() + Number(minutos) * 60 * 1000,
+          reservas: []
+        };
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          await fs.setDoc(fs.doc(db, 'ofertas_relampago', id), offer);
+          return offer;
+        }
+        const latest = this.loadLocalState();
+        latest.ofertas_relampago.unshift(offer);
+        this.saveLocalState(latest);
+        return offer;
+      }
+
+      async resetDemo() {
+        const seed = createSeedData();
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          const [tiendasSnap, peds, flashes] = await Promise.all([
+            fs.getDocs(fs.collection(db, 'tiendas')),
+            fs.getDocs(fs.collection(db, 'pedidos')),
+            fs.getDocs(fs.collection(db, 'ofertas_relampago'))
+          ]);
+          const batch = fs.writeBatch(db);
+          tiendasSnap.forEach(d => batch.delete(d.ref));
+          peds.forEach(d => batch.delete(d.ref));
+          flashes.forEach(d => batch.delete(d.ref));
+          seed.mensajeros.forEach(m => batch.set(fs.doc(db, 'mensajeros', m.id), m));
+          await batch.commit();
+          return;
+        }
+        this.saveLocalState(seed);
+      }
+    }
+
+    // =========================================================================
+    // 4. UTILIDADES Y FORMATO
+    // =========================================================================
+    const fmtCOP = (val) => '$' + Number(val || 0).toLocaleString('es-CO');
+
+    function formatMMSS(ms) {
+      const absSec = Math.floor(Math.abs(ms) / 1000);
+      const mins = String(Math.floor(absSec / 60)).padStart(2, '0');
+      const secs = String(absSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeWaPhone(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('57')) return digits;
+      if (digits.length === 10) return '57' + digits;
+      return digits || '573000000000';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-red-600 text-white border-red-700'
+        : type === 'amber'
+          ? 'bg-[#F59E0B] text-slate-950 border-amber-600'
+          : 'bg-[#14532D] text-white border-green-900';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-bold flex items-center justify-between gap-2 animate-sheet-up ${styles}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 180ms';
+        setTimeout(() => el.remove(), 200);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 5. ESTADO DE INTERFAZ Y CONTROLADORES
+    // =========================================================================
+    const engine = new DataEngine();
+    let appState = engine.state;
+    let activeRole = 'vecino'; // 'vecino' | 'tienda' | 'mensajero' | 'admin'
+    let authenticatedTiendaId = null;
+    let isAdminUnlocked = false;
+    let selectedMensajeroId = 'msg-carlos';
+
+    // Coordenadas elegidas por el vecino en el mapa ("Mi punto de entrega")
+    let neighborDeliveryPoint = null; // [lat, lng] | null
+
+    // Coordenadas elegidas en el mapa del Administrador
+    let adminPickedCoords = [...PILOT_CENTER];
+
+    // Estado temporal del Bottom Sheet de pedido
+    let sheetStoreId = null;
+    let sheetCart = {};
+    let sheetManualItems = [];
+    let sheetModality = 'express';
+
+    let confianzaTipo = 'Llaves';
+    let ratingOrderId = null;
+    let ratingStars = 5;
+    let ratingChips = new Set();
+
+    // Mapas Leaflet
+    let map = null;
+    let storeMarkersLayer = null;
+    let courierLayer = null;
+    let userDeliveryLayer = null;
+
+    let adminMap = null;
+    let adminPickLayer = null;
+
+    // Respaldo ordenado si ./logo.png falla al cargar
+    window.__thorLogoFallback = (imgEl) => {
+      if (!imgEl.dataset.fallbackTried) {
+        imgEl.dataset.fallbackTried = '1';
+        imgEl.src = './assets/aistudio/image_c07bec82.jpg';
+        return;
+      }
+      imgEl.style.display = 'none';
+      if (imgEl.nextElementSibling && imgEl.nextElementSibling.tagName === 'DIV') {
+        imgEl.nextElementSibling.style.display = 'flex';
+      }
+    };
+
+    // =========================================================================
+    // 6. PWA DINÁMICA (USANDO EXACTAMENTE ./logo.png SIN REDISEÑAR)
+    // =========================================================================
+    function setupPWA() {
+      const renderContainedLogoDataUrl = (img, size, paddingRatio = 0) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0A131F';
+        ctx.fillRect(0, 0, size, size);
+        const pad = size * paddingRatio;
+        const avail = size - pad * 2;
+        const scale = Math.min(avail / img.naturalWidth, avail / img.naturalHeight);
+        const w = img.naturalWidth * scale;
+        const h = img.naturalHeight * scale;
+        const x = (size - w) / 2;
+        const y = (size - h) / 2;
+        ctx.drawImage(img, x, y, w, h);
+        return canvas.toDataURL('image/png');
+      };
+
+      const applyManifestAndIcons = (icon180, icon192, icon512, iconMask) => {
+        try {
+          let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+          if (!appleLink) {
+            appleLink = document.createElement('link');
+            appleLink.rel = 'apple-touch-icon';
+            document.head.appendChild(appleLink);
+          }
+          appleLink.href = icon180;
+
+          let favLink = document.querySelector('link[rel="icon"]');
+          if (!favLink) {
+            favLink = document.createElement('link');
+            favLink.rel = 'icon';
+            favLink.type = 'image/png';
+            document.head.appendChild(favLink);
+          }
+          favLink.href = icon192;
+
+          const manifest = {
+            id: '/',
+            name: 'THOR por ANTHI — Mandados y Mercadillos de Confianza',
+            short_name: 'THOR ANTHI',
+            description: 'Mandados y Mercadillos de Confianza en Barrio El Dorado, Floridablanca.',
+            start_url: '/',
+            scope: '/',
+            display: 'standalone',
+            theme_color: '#14532D',
+            background_color: '#0A131F',
+            icons: [
+              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+              { src: iconMask, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
+        } catch {}
+      };
+
+      const logoImg = new Image();
+      logoImg.onload = () => {
+        const icon180 = renderContainedLogoDataUrl(logoImg, 180, 0);
+        const icon192 = renderContainedLogoDataUrl(logoImg, 192, 0);
+        const icon512 = renderContainedLogoDataUrl(logoImg, 512, 0);
+        const iconMask = renderContainedLogoDataUrl(logoImg, 512, 0.1);
+        applyManifestAndIcons(icon180, icon192, icon512, iconMask);
+      };
+      logoImg.onerror = () => {
+        const absUrl = new URL('./logo.png', window.location.href).href;
+        applyManifestAndIcons(absUrl, absUrl, absUrl, absUrl);
+      };
+      logoImg.src = './logo.png';
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('pwa-install-btn');
+      const iosModal = document.getElementById('ios-install-modal');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+      if (!isStandalone && isIOS) {
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') installBtn.classList.add('hidden');
+          deferredPrompt = null;
+        } else if (isIOS) {
+          iosModal.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-close-ios-modal').addEventListener('click', () => {
+        iosModal.classList.add('hidden');
+      });
+
+      const updateOnline = () => {
+        const banner = document.getElementById('offline-banner');
+        if (navigator.onLine) banner.classList.add('hidden');
+        else banner.classList.remove('hidden');
+      };
+      window.addEventListener('online', updateOnline);
+      window.addEventListener('offline', updateOnline);
+      updateOnline();
+    }
+
+    // =========================================================================
+    // 7. MAPAS LEAFLET (VECINO: TOCAR PARA PIN DE ENTREGA + GPS BAJO DEMANDA)
+    // =========================================================================
+    function initMap() {
+      if (typeof L === 'undefined') return;
+      map = L.map('barrio-map', { zoomControl: true }).setView(PILOT_CENTER, 16);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19
+      }).addTo(map);
+
+      storeMarkersLayer = L.layerGroup().addTo(map);
+      courierLayer = L.layerGroup().addTo(map);
+      userDeliveryLayer = L.layerGroup().addTo(map);
+
+      document.getElementById('btn-focus-dorado').addEventListener('click', () => {
+        map.flyTo(PILOT_CENTER, 16, { duration: 0.6 });
+      });
+
+      // El vecino puede tocar cualquier punto del mapa para fijar su pin "Mi punto de entrega"
+      map.on('click', (e) => {
+        setNeighborDeliveryPin([e.latlng.lat, e.latlng.lng], 'Pin de entrega fijado manualmente en el mapa');
+      });
+
+      const myLocBtn = document.getElementById('btn-my-location');
+      myLocBtn.onclick = () => {
+        if (!navigator.geolocation) {
+          map.flyTo(PILOT_CENTER, 16, { duration: 0.6 });
+          setMapHint('GPS no disponible; toca el mapa para fijar tu punto de entrega', 'amber');
+          return;
+        }
+        myLocBtn.disabled = true;
+        const labelSpan = myLocBtn.querySelector('span');
+        if (labelSpan) labelSpan.textContent = 'Buscando...';
+
+        try {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              myLocBtn.disabled = false;
+              if (labelSpan) labelSpan.textContent = 'Usar mi GPS actual';
+              const coords = [pos.coords.latitude, pos.coords.longitude];
+              setNeighborDeliveryPin(coords, 'Punto de entrega actualizado con tu GPS');
+              map.flyTo(coords, 16, { duration: 0.8 });
+            },
+            () => {
+              myLocBtn.disabled = false;
+              if (labelSpan) labelSpan.textContent = 'Usar mi GPS actual';
+              map.flyTo(PILOT_CENTER, 16, { duration: 0.6 });
+              setMapHint('GPS no autorizado; toca el mapa para fijar tu pin', 'amber');
+            },
+            { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 }
+          );
+        } catch {
+          myLocBtn.disabled = false;
+          if (labelSpan) labelSpan.textContent = 'Usar mi GPS actual';
+          map.flyTo(PILOT_CENTER, 16, { duration: 0.6 });
+          setMapHint('GPS no disponible; toca el mapa para fijar tu pin', 'amber');
+        }
+      };
+
+      renderMapMarkers();
+    }
+
+    function setMapHint(msg, tone = 'green') {
+      const hint = document.getElementById('map-location-hint');
+      if (!hint) return;
+      hint.textContent = msg;
+      hint.className = tone === 'amber'
+        ? 'font-semibold text-amber-700'
+        : 'font-semibold text-[#16A34A]';
+    }
+
+    function setNeighborDeliveryPin(coords, hintText) {
+      neighborDeliveryPoint = coords;
+      if (userDeliveryLayer && map) {
+        userDeliveryLayer.clearLayers();
+        const pinIcon = L.divIcon({
+          className: 'anthi-pin',
+          iconSize: [148, 38],
+          iconAnchor: [74, 34],
+          html: `
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div style="background:#14532D;color:#fff;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;border:2px solid #F59E0B;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.28);">
+                📍 Mi punto de entrega
+              </div>
+              <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #14532D;margin-top:-1px;"></div>
+            </div>
+          `
+        });
+        L.marker(coords, { icon: pinIcon }).addTo(userDeliveryLayer);
+      }
+      const pref = getNeighborPref();
+      saveNeighborPref({
+        ...pref,
+        direccion: `Punto mapa El Dorado (${coords[0].toFixed(5)}, ${coords[1].toFixed(5)})`
+      });
+      setMapHint(`${hintText} (${coords[0].toFixed(4)}, ${coords[1].toFixed(4)})`);
+      renderCourierRouteOnMap();
+    }
+
+    function renderMapMarkers() {
+      if (!map || !storeMarkersLayer) return;
+      storeMarkersLayer.clearLayers();
+
+      const now = Date.now();
+      appState.tiendas.forEach(tienda => {
+        if (tienda.activa === false) return;
+        const cat = STORE_CATEGORIES[tienda.categoria] || STORE_CATEGORIES.tienda_barrio;
+        const hasFlash = appState.ofertas_relampago.some(
+          o => o.tiendaId === tienda.id && o.stockRestante > 0 && o.expiraEn > now
+        );
+
+        const icon = L.divIcon({
+          className: 'anthi-pin',
+          iconSize: [175, 44],
+          iconAnchor: [87, 38],
+          html: `
+            <div style="display:flex;flex-direction:column;align-items:center;cursor:pointer;">
+              <div style="background:${cat.pinColor};color:#fff;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(20,83,45,0.26);border:2px solid #fff;display:flex;align-items:center;gap:5px;">
+                <span>${cat.emoji}</span>
+                <span>${escapeHtml(tienda.nombre)}</span>
+                ${hasFlash ? '<span style="color:#FEF08A;">★</span>' : ''}
+              </div>
+              <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid ${cat.pinColor};margin-top:-1px;"></div>
+            </div>
+          `
+        });
+
+        const marker = L.marker([tienda.lat, tienda.lng], { icon });
+        marker.on('click', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          openStoreSheet(tienda.id);
+        });
+        marker.addTo(storeMarkersLayer);
+      });
+
+      renderCourierRouteOnMap();
+    }
+
+    function renderCourierRouteOnMap() {
+      if (!map || !courierLayer) return;
+      courierLayer.clearLayers();
+
+      const activeOrder = appState.pedidos.find(p => p.estado === 'asignado' || p.estado === 'en_camino');
+      if (!activeOrder) return;
+
+      const store = appState.tiendas.find(t => t.id === activeOrder.tiendaId);
+      const origin = store ? [store.lat, store.lng] : [7.0658, -73.0958];
+      const dest = activeOrder.destCoords || neighborDeliveryPoint || [7.0644, -73.0940];
+
+      L.polyline([origin, dest], {
+        color: '#16A34A',
+        weight: 3.5,
+        dashArray: '6, 8',
+        opacity: 0.9
+      }).addTo(courierLayer);
+
+      const destIcon = L.divIcon({
+        className: 'anthi-pin',
+        iconSize: [104, 30],
+        iconAnchor: [52, 15],
+        html: `<div style="background:#14532D;color:#fff;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;border:2px solid #F59E0B;white-space:nowrap;">Tu entrega</div>`
+      });
+      L.marker(dest, { icon: destIcon }).addTo(courierLayer);
+
+      let progress = 0.14;
+      if (activeOrder.estado === 'en_camino' && activeOrder.recogidoEn) {
+        const elapsedMs = Date.now() - activeOrder.recogidoEn;
+        const targetMs = (activeOrder.tiempoMetaMinutos || 10) * 60 * 1000;
+        progress = Math.min(0.95, 0.2 + (elapsedMs / Math.min(targetMs, 90000)) * 0.75);
+      }
+
+      const curLat = origin[0] + (dest[0] - origin[0]) * progress;
+      const curLng = origin[1] + (dest[1] - origin[1]) * progress;
+
+      const motoIcon = L.divIcon({
+        className: 'anthi-pin',
+        iconSize: [120, 34],
+        iconAnchor: [60, 17],
+        html: `<div style="background:#F59E0B;color:#0F172A;padding:4px 9px;border-radius:12px;font-size:11px;font-weight:800;border:2px solid #fff;white-space:nowrap;box-shadow:0 4px 12px rgba(245,158,11,0.45);">🏍️ ${escapeHtml(activeOrder.mensajeroNombre.split(' ')[0])}</div>`
+      });
+      L.marker([curLat, curLng], { icon: motoIcon }).addTo(courierLayer);
+    }
+
+    // Mapa del Panel Administrador
+    function initAdminMap() {
+      if (typeof L === 'undefined' || adminMap) return;
+      adminMap = L.map('admin-map', { zoomControl: true }).setView(PILOT_CENTER, 16);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19
+      }).addTo(adminMap);
+
+      adminPickLayer = L.layerGroup().addTo(adminMap);
+      updateAdminPickPin(adminPickedCoords);
+
+      adminMap.on('click', (e) => {
+        adminPickedCoords = [e.latlng.lat, e.latlng.lng];
+        updateAdminPickPin(adminPickedCoords);
+      });
+
+      document.getElementById('btn-admin-center-map').addEventListener('click', () => {
+        adminMap.flyTo(PILOT_CENTER, 16, { duration: 0.6 });
+      });
+    }
+
+    function updateAdminPickPin(coords) {
+      const disp = document.getElementById('admin-coords-display');
+      if (disp) disp.textContent = `Lat: ${coords[0].toFixed(5)} · Lng: ${coords[1].toFixed(5)}`;
+      if (!adminMap || !adminPickLayer) return;
+      adminPickLayer.clearLayers();
+
+      // Mostrar también comercios ya sembrados para evitar superponer pines
+      appState.tiendas.forEach(t => {
+        const cat = STORE_CATEGORIES[t.categoria] || STORE_CATEGORIES.tienda_barrio;
+        const existIcon = L.divIcon({
+          className: 'anthi-pin',
+          iconSize: [120, 26],
+          iconAnchor: [60, 13],
+          html: `<div style="background:${cat.pinColor};color:#fff;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;opacity:0.85;border:1px solid #fff;white-space:nowrap;">${cat.emoji} ${escapeHtml(t.nombre)}</div>`
+        });
+        L.marker([t.lat, t.lng], { icon: existIcon }).addTo(adminPickLayer);
+      });
+
+      const pickIcon = L.divIcon({
+        className: 'anthi-pin',
+        iconSize: [140, 38],
+        iconAnchor: [70, 34],
+        html: `
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="background:#14532D;color:#FEF08A;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:800;border:2px solid #F59E0B;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.3);">
+              + Nuevo Comercio Aquí
+            </div>
+            <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #14532D;margin-top:-1px;"></div>
+          </div>
+        `
+      });
+      L.marker(coords, { icon: pickIcon }).addTo(adminPickLayer);
+    }
+
+    // =========================================================================
+    // 8. RENDERIZADO ROL 1: VECINO
+    // =========================================================================
+    function renderVecinoView() {
+      renderFlashOffersCarousel();
+      renderVecinoStoresList();
+      renderVecinoLiveTracking();
+      renderVecinoHistory();
+      renderMapMarkers();
+    }
+
+    function renderFlashOffersCarousel() {
+      const container = document.getElementById('flash-offers-carousel');
+      const countLabel = document.getElementById('flash-count-label');
+      const now = Date.now();
+      const activeOffers = appState.ofertas_relampago.filter(o => o.expiraEn > now);
+
+      countLabel.textContent = `${activeOffers.length} activa${activeOffers.length === 1 ? '' : 's'}`;
+
+      if (activeOffers.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-600 py-2">Aún no hay ofertas relámpago activas. Cuando un comercio sembrado publique una oferta, aparecerá aquí al instante.</div>`;
+        return;
+      }
+
+      container.innerHTML = activeOffers.map(offer => {
+        const minsLeft = Math.max(1, Math.ceil((offer.expiraEn - now) / 60000));
+        const soldOut = offer.stockRestante <= 0;
+        const pct = Math.max(0, Math.min(100, Math.round((offer.stockRestante / offer.stockTotal) * 100)));
+
+        return `
+          <article class="snap-start shrink-0 w-[290px] sm:w-[320px] rounded-2xl border border-amber-300 bg-amber-50/70 p-3.5 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-amber-900 mb-1">
+                <span class="truncate">${escapeHtml(offer.tiendaNombre)}</span>
+                <span class="font-mono tabular-nums whitespace-nowrap">Expira en ${minsLeft} min</span>
+              </div>
+              <h3 class="font-display font-bold text-sm text-[#14532D] leading-snug">${escapeHtml(offer.titulo)}</h3>
+              <p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(offer.descripcion)}</p>
+            </div>
+
+            <div>
+              <div class="flex items-baseline justify-between gap-2 mb-1.5">
+                <span class="font-mono font-bold text-lg text-[#F59E0B] tabular-nums">${fmtCOP(offer.precioUnidad)}</span>
+                <span class="text-xs font-semibold ${soldOut ? 'text-red-600' : 'text-slate-700'} tabular-nums">
+                  ${soldOut ? 'Agotada' : `Quedan ${offer.stockRestante} de ${offer.stockTotal}`}
+                </span>
+              </div>
+              <div class="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden mb-2.5">
+                <div class="h-full bg-[#F59E0B] rounded-full" style="width:${pct}%"></div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <select data-flash-qty="${offer.id}" class="min-h-[42px] px-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800" ${soldOut ? 'disabled' : ''}>
+                  <option value="1">1 und</option>
+                  <option value="2">2 und</option>
+                  <option value="3">3 und</option>
+                </select>
+                <button type="button" data-reserve-flash="${offer.id}" ${soldOut ? 'disabled' : ''} class="flex-1 min-h-[42px] px-3 rounded-xl bg-[#F59E0B] hover:bg-amber-600 text-slate-950 text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap">
+                  ${soldOut ? 'Sin stock' : '¡Apartar!'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-reserve-flash]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const offerId = btn.getAttribute('data-reserve-flash');
+          const select = container.querySelector(`[data-flash-qty="${offerId}"]`);
+          const cantidad = select ? Number(select.value) : 1;
+          const pref = getNeighborPref();
+          try {
+            await engine.reserveFlashOffer(offerId, {
+              vecinoNombre: pref.nombre,
+              telefono: pref.whatsapp,
+              cantidad
+            });
+            showToast(`¡Apartaste ${cantidad} unidad(es)! Quedaste en la ruta de reparto.`, 'amber');
+          } catch (err) {
+            showToast(err.message || 'No se pudo apartar', 'error');
+          }
+        });
+      });
+    }
+
+    function renderVecinoStoresList() {
+      const list = document.getElementById('vecino-stores-list');
+      const countEl = document.getElementById('vecino-stores-count');
+      const now = Date.now();
+      const activeStores = appState.tiendas.filter(t => t.activa !== false);
+      countEl.textContent = `${activeStores.length} activo${activeStores.length === 1 ? '' : 's'}`;
+
+      if (activeStores.length === 0) {
+        list.innerHTML = `
+          <div class="rounded-2xl bg-[#F0FDF4] border border-green-200 p-4 text-center space-y-2">
+            <p class="text-xs font-bold text-[#14532D]">El mapa de El Dorado está limpio y listo para sembrar comercios reales.</p>
+            <p class="text-[11px] text-slate-600">Entra a <strong>Admin</strong> (PIN <span class="font-mono font-bold">2026</span>) en la barra superior para tocar el mapa y registrar el primer comercio.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = activeStores.map(t => {
+        const cat = STORE_CATEGORIES[t.categoria] || STORE_CATEGORIES.tienda_barrio;
+        const hasFlash = appState.ofertas_relampago.some(o => o.tiendaId === t.id && o.stockRestante > 0 && o.expiraEn > now);
+        const activeProds = (t.catalogo || []).filter(p => p.disponible).length;
+
+        return `
+          <button type="button" data-open-store="${t.id}" class="w-full min-h-[62px] text-left p-3 rounded-xl border border-green-200 hover:border-[#16A34A] hover:bg-[#F0FDF4] transition-colors flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span>${cat.emoji}</span>
+                <span class="font-display font-bold text-sm text-[#14532D] truncate">${escapeHtml(t.nombre)}</span>
+                ${hasFlash ? '<span class="text-[11px] font-bold text-[#F59E0B] whitespace-nowrap">★ Oferta</span>' : ''}
+              </div>
+              <p class="text-xs text-[#16A34A] font-semibold truncate mt-0.5">
+                ${escapeHtml(cat.label)} · ${activeProds > 0 ? `${activeProds} en catálogo` : 'Lista manual o catálogo'}
+              </p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(t.barrio)}</p>
+            </div>
+            <span class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#16A34A] text-white text-xs font-bold whitespace-nowrap">
+              Pedir
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-open-store]').forEach(btn => {
+        btn.addEventListener('click', () => openStoreSheet(btn.getAttribute('data-open-store')));
+      });
+    }
+
+    function renderVecinoLiveTracking() {
+      const container = document.getElementById('vecino-live-tracking-container');
+      const activeOrders = appState.pedidos.filter(p => p.estado !== 'entregado');
+
+      if (activeOrders.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = activeOrders.map(order => {
+        const shortId = order.id.split('-')[1] || order.id;
+        const isConfianza = order.tipo === 'mandado_confianza';
+        const mensajero = appState.mensajeros.find(m => m.id === order.mensajeroId);
+
+        let statusTitle = 'Buscando mensajero en El Dorado...';
+        let statusSub = isConfianza
+          ? 'Esperando mensajero con Sello de Confianza (>4.5 ★)'
+          : 'Prioridad 30s para mensajeros mejor calificados';
+        let timerHtml = '';
+
+        if (order.estado === 'asignado') {
+          statusTitle = `${order.mensajeroNombre} aceptó tu servicio`;
+          statusSub = isConfianza ? 'En camino al Punto A de recogida' : `Comprando en ${order.tiendaNombre}`;
+        } else if (order.estado === 'en_camino') {
+          statusTitle = `En camino hacia ${order.direccionEntrega}`;
+          statusSub = 'Pedido recogido · Cronómetro de 10 minutos activo';
+          const deadline = (order.recogidoEn || Date.now()) + (order.tiempoMetaMinutos || 10) * 60 * 1000;
+          const remaining = deadline - Date.now();
+          const isOvertime = remaining <= 0;
+
+          timerHtml = `
+            <div class="rounded-xl p-3 border ${isOvertime ? 'bg-amber-50 border-[#F59E0B] text-amber-950' : 'bg-[#F0FDF4] border-green-300 text-[#14532D]'} flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wide">${isOvertime ? 'Alerta >10 min · Garantía activa' : 'Tiempo meta de entrega'}</p>
+                <p class="text-xs opacity-80">${isOvertime ? 'Tu mensajero está muy cerca' : 'Entrega directa en tu puerta'}</p>
+              </div>
+              <div class="font-mono font-bold text-2xl tabular-nums ${isOvertime ? 'text-[#F59E0B]' : 'text-[#16A34A]'}">
+                ${isOvertime ? '+' : ''}${formatMMSS(remaining)}
+              </div>
+            </div>
+          `;
+        }
+
+        const waMsg = `Hola ${order.mensajeroNombre || 'mensajero'}, soy ${order.vecinoNombre} del pedido #${shortId}. Ya voy saliendo / déjalo en portería / te envío comprobante Nequi`;
+        const waUrl = `https://wa.me/${normalizeWaPhone(order.mensajeroWhatsapp)}?text=${encodeURIComponent(waMsg)}`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-[#16A34A] p-4 space-y-3 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-bold text-[#16A34A]">
+                  ${isConfianza ? 'Mandado de Confianza' : order.modalidad === 'programado_nocturno' ? 'Pedido Nocturno Programado' : 'Pedido Express'} · #${shortId}
+                </p>
+                <h3 class="font-display font-bold text-base text-[#14532D]">${escapeHtml(statusTitle)}</h3>
+                <p class="text-xs text-slate-600">${escapeHtml(statusSub)}</p>
+              </div>
+              <span class="font-mono font-bold text-sm text-[#14532D] tabular-nums">${fmtCOP(order.totalGeneral)}</span>
+            </div>
+
+            ${timerHtml}
+
+            ${order.mensajeroId ? `
+              <div class="bg-[#F0FDF4] rounded-xl border border-green-200 p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p class="font-bold text-[#14532D]">${escapeHtml(order.mensajeroNombre)}</p>
+                    <p class="text-slate-600">Placa <span class="font-mono font-semibold">${escapeHtml(mensajero ? mensajero.placa : 'Verificada')}</span> · ${mensajero ? mensajero.estrellasPromedio.toFixed(1) : '4.8'} ★</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-[11px] text-slate-500">Nequi mensajero</p>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono font-bold text-[#14532D] tabular-nums">${escapeHtml(order.mensajeroNequi)}</span>
+                      <button type="button" data-copy-nequi="${escapeHtml(order.mensajeroNequi)}" class="px-2 py-1 rounded-lg bg-white border border-green-300 text-[11px] font-bold text-[#14532D] hover:bg-green-50">
+                        Copiar Nequi
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="w-full min-h-[44px] rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                  <span>Escribir por WhatsApp al Mensajero</span>
+                </a>
+              </div>
+            ` : `
+              <div class="text-xs text-[#14532D] bg-[#F0FDF4] rounded-xl p-2.5 border border-green-200">
+                Cambia a <strong>3. Mensajero</strong> en la barra superior para aceptar y simular la entrega en vivo.
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-copy-nequi]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const nequi = btn.getAttribute('data-copy-nequi');
+          try {
+            await navigator.clipboard.writeText(nequi);
+            showToast(`Nequi ${nequi} copiado al portapapeles`);
+          } catch {
+            showToast(`Nequi: ${nequi}`);
+          }
+        });
+      });
+    }
+
+    function renderVecinoHistory() {
+      const wrap = document.getElementById('vecino-orders-history');
+      const list = document.getElementById('vecino-orders-history-list');
+      const delivered = appState.pedidos.filter(p => p.estado === 'entregado');
+
+      if (delivered.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      list.innerHTML = delivered.slice(0, 5).map(p => `
+        <div class="p-2.5 rounded-xl border border-green-200 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <p class="font-semibold text-[#14532D] truncate">${escapeHtml(p.tiendaNombre)}</p>
+            <p class="text-slate-500 truncate">${escapeHtml(p.mensajeroNombre)} · ${p.calificacion ? `${p.calificacion} ★` : 'Sin calificar'}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="font-mono font-bold text-[#14532D] tabular-nums">${fmtCOP(p.totalGeneral)}</p>
+            ${!p.calificacion ? `<button type="button" data-open-rating="${p.id}" class="text-[11px] font-bold text-[#16A34A] underline">Calificar</button>` : '<span class="text-[11px] text-[#16A34A] font-bold">Entregado</span>'}
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-open-rating]').forEach(btn => {
+        btn.addEventListener('click', () => openRatingModal(btn.getAttribute('data-open-rating')));
+      });
+    }
+
+    // =========================================================================
+    // 9. BOTTOM SHEET DE PEDIDO EN COMERCIO
+    // =========================================================================
+    function getNeighborPref() {
+      try {
+        const raw = localStorage.getItem(NEIGHBOR_PREF_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { nombre: 'Laura Gómez', whatsapp: '3124567890', direccion: 'Calle 105 # 24-18, Barrio El Dorado' };
+    }
+
+    function saveNeighborPref(pref) {
+      try {
+        localStorage.setItem(NEIGHBOR_PREF_KEY, JSON.stringify(pref));
+      } catch {}
+    }
+
+    function openStoreSheet(tiendaId) {
+      const tienda = appState.tiendas.find(t => t.id === tiendaId);
+      if (!tienda) return;
+      const cat = STORE_CATEGORIES[tienda.categoria] || STORE_CATEGORIES.tienda_barrio;
+
+      sheetStoreId = tiendaId;
+      sheetCart = {};
+      sheetManualItems = [];
+      sheetModality = 'express';
+
+      const pref = getNeighborPref();
+      document.getElementById('order-vecino-nombre').value = pref.nombre;
+      document.getElementById('order-vecino-whatsapp').value = pref.whatsapp;
+      document.getElementById('order-direccion').value = pref.direccion;
+      document.getElementById('order-notas').value = '';
+
+      document.getElementById('sheet-store-type').textContent = `${cat.emoji} ${cat.label}`;
+      document.getElementById('sheet-store-name').textContent = tienda.nombre;
+      document.getElementById('sheet-store-meta').textContent = `${tienda.barrio} · Domicilio $${DOMICILIO_FIJO_BARRIO.toLocaleString('es-CO')}`;
+
+      renderStoreSheetBody();
+      document.getElementById('store-sheet-backdrop').classList.remove('hidden');
+    }
+
+    function closeStoreSheet() {
+      document.getElementById('store-sheet-backdrop').classList.add('hidden');
+      sheetStoreId = null;
+    }
+
+    function findComparisonText(tienda, prod) {
+      const otherStores = appState.tiendas.filter(t => t.id !== tienda.id && t.activa !== false);
+      for (const other of otherStores) {
+        const match = (other.catalogo || []).find(p =>
+          p.disponible && p.nombre.toLowerCase() === prod.nombre.toLowerCase()
+        );
+        if (match) {
+          const diff = prod.precio - match.precio;
+          if (diff < 0) return `${fmtCOP(Math.abs(diff))} más económico que ${other.nombre}`;
+          if (diff > 0) return `${fmtCOP(diff)} más que en ${other.nombre}`;
+          return `Mismo precio en ${other.nombre}`;
+        }
+      }
+      return '';
+    }
+
+    function renderStoreSheetBody() {
+      const tienda = appState.tiendas.find(t => t.id === sheetStoreId);
+      if (!tienda) return;
+
+      const catSection = document.getElementById('sheet-catalog-section');
+      const catalog = tienda.catalogo || [];
+      const isFruver = tienda.categoria === 'fruver';
+
+      if (catalog.length === 0) {
+        catSection.innerHTML = `
+          <div class="rounded-xl bg-[#F0FDF4] border border-green-200 p-3 text-xs text-[#14532D]">
+            Este comercio aún no ha cargado vitrina digital. Escribe abajo los productos que necesitas con su valor estimado.
+          </div>
+        `;
+      } else {
+        catSection.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-sm text-[#14532D]">Catálogo Disponible</h3>
+            <span class="text-[11px] font-semibold text-[#16A34A]">${catalog.filter(p => p.disponible).length} activos</span>
+          </div>
+          <div class="divide-y divide-green-100 border border-green-200 rounded-2xl overflow-hidden">
+            ${catalog.map(prod => {
+              const qty = sheetCart[prod.id]?.cantidad || 0;
+              const cmpText = findComparisonText(tienda, prod);
+              const maduracion = sheetCart[prod.id]?.maduracion || prod.maduracion || 'Para hoy';
+              return `
+                <div class="p-3 bg-white flex items-center justify-between gap-3 ${!prod.disponible ? 'opacity-50' : ''}">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="font-semibold text-sm text-[#14532D] truncate">${escapeHtml(prod.nombre)}</span>
+                      ${!prod.disponible ? '<span class="text-[11px] font-bold text-red-600">Agotado</span>' : ''}
+                    </div>
+                    <p class="text-xs text-slate-500">
+                      <span class="font-mono font-bold text-slate-900 tabular-nums">${fmtCOP(prod.precio)}</span> · ${escapeHtml(prod.unidad)}
+                    </p>
+                    ${cmpText ? `<p class="text-[11px] font-medium text-[#16A34A] mt-0.5">${escapeHtml(cmpText)}</p>` : ''}
+                    ${isFruver && prod.disponible ? `
+                      <div class="mt-1.5 flex items-center gap-1.5">
+                        <span class="text-[11px] text-slate-500">Maduración:</span>
+                        <select data-maduracion-id="${prod.id}" class="text-[11px] font-semibold px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900">
+                          <option value="Para hoy" ${maduracion === 'Para hoy' ? 'selected' : ''}>Para hoy</option>
+                          <option value="Para en 3 días" ${maduracion === 'Para en 3 días' ? 'selected' : ''}>Para en 3 días</option>
+                        </select>
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-cart-dec="${prod.id}" ${!prod.disponible || qty === 0 ? 'disabled' : ''} class="min-h-[40px] min-w-[40px] rounded-xl border border-green-300 text-[#14532D] font-bold hover:bg-green-50 disabled:opacity-40">-</button>
+                    <span class="w-6 text-center font-mono font-bold text-sm tabular-nums">${qty}</span>
+                    <button type="button" data-cart-inc="${prod.id}" ${!prod.disponible ? 'disabled' : ''} class="min-h-[40px] min-w-[40px] rounded-xl bg-[#16A34A] text-white font-bold hover:bg-green-700 disabled:opacity-40">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        catSection.querySelectorAll('[data-cart-inc]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pid = btn.getAttribute('data-cart-inc');
+            const prod = tienda.catalogo.find(p => p.id === pid);
+            if (!prod || !prod.disponible) return;
+            const prev = sheetCart[pid] || {
+              nombre: prod.nombre,
+              cantidad: 0,
+              precioEstimado: prod.precio,
+              unidad: prod.unidad,
+              maduracion: prod.maduracion || ''
+            };
+            prev.cantidad += 1;
+            sheetCart[pid] = prev;
+            renderStoreSheetBody();
+          });
+        });
+
+        catSection.querySelectorAll('[data-cart-dec]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pid = btn.getAttribute('data-cart-dec');
+            if (!sheetCart[pid]) return;
+            sheetCart[pid].cantidad -= 1;
+            if (sheetCart[pid].cantidad <= 0) delete sheetCart[pid];
+            renderStoreSheetBody();
+          });
+        });
+
+        catSection.querySelectorAll('[data-maduracion-id]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const pid = sel.getAttribute('data-maduracion-id');
+            if (sheetCart[pid]) sheetCart[pid].maduracion = sel.value;
+          });
+        });
+      }
+
+      const manualWrap = document.getElementById('manual-items-list');
+      manualWrap.innerHTML = sheetManualItems.map((it, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-green-200 text-xs">
+          <span class="font-semibold text-[#14532D]">${it.cantidad}x ${escapeHtml(it.nombre)}</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-slate-900 tabular-nums">${fmtCOP(it.precioEstimado * it.cantidad)}</span>
+            <button type="button" data-remove-manual="${idx}" class="text-red-600 font-bold px-1.5 py-0.5 rounded hover:bg-red-50">Quitar</button>
+          </div>
+        </div>
+      `).join('');
+
+      manualWrap.querySelectorAll('[data-remove-manual]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sheetManualItems.splice(Number(btn.getAttribute('data-remove-manual')), 1);
+          renderStoreSheetBody();
+        });
+      });
+
+      document.querySelectorAll('.modality-btn').forEach(btn => {
+        const mod = btn.getAttribute('data-modality');
+        btn.className = sheetModality === mod
+          ? 'modality-btn min-h-[48px] px-3 py-2 rounded-xl border-2 border-[#16A34A] bg-[#F0FDF4] text-[#14532D] text-left'
+          : 'modality-btn min-h-[48px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-left hover:bg-slate-50';
+      });
+
+      const cartSum = Object.values(sheetCart).reduce((acc, it) => acc + it.precioEstimado * it.cantidad, 0);
+      const manualSum = sheetManualItems.reduce((acc, it) => acc + it.precioEstimado * it.cantidad, 0);
+      const subtotal = cartSum + manualSum;
+      const total = subtotal + DOMICILIO_FIJO_BARRIO;
+
+      document.getElementById('sheet-subtotal').textContent = fmtCOP(subtotal);
+      document.getElementById('sheet-total').textContent = fmtCOP(total);
+      document.getElementById('btn-submit-store-order').disabled = (Object.keys(sheetCart).length === 0 && sheetManualItems.length === 0);
+    }
+
+    // =========================================================================
+    // 10. MODAL CALIFICACIÓN OBLIGATORIA
+    // =========================================================================
+    function checkPendingMandatoryRating() {
+      if (!ratingOrderId) {
+        const unrated = appState.pedidos.find(p => p.estado === 'entregado' && (p.calificacion === null || p.calificacion === undefined));
+        if (unrated && activeRole === 'vecino') openRatingModal(unrated.id);
+      }
+    }
+
+    function openRatingModal(pedidoId) {
+      const ped = appState.pedidos.find(p => p.id === pedidoId);
+      if (!ped) return;
+      ratingOrderId = pedidoId;
+      ratingStars = 5;
+      ratingChips = new Set();
+      document.getElementById('rating-comment').value = '';
+      document.getElementById('rating-subtitle').textContent = `Califica obligatoriamente a ${ped.mensajeroNombre} para actualizar su reputación en el barrio`;
+      renderRatingControls();
+      document.getElementById('rating-modal-backdrop').classList.remove('hidden');
+    }
+
+    function renderRatingControls() {
+      const starsRow = document.getElementById('rating-stars-row');
+      starsRow.innerHTML = [1, 2, 3, 4, 5].map(num => `
+        <button type="button" data-star-val="${num}" class="min-h-[48px] min-w-[48px] rounded-2xl border ${num <= ratingStars ? 'bg-amber-50 border-amber-300 text-[#F59E0B]' : 'bg-white border-slate-200 text-slate-300'} flex items-center justify-center transition-colors">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+        </button>
+      `).join('');
+
+      starsRow.querySelectorAll('[data-star-val]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ratingStars = Number(btn.getAttribute('data-star-val'));
+          renderRatingControls();
+        });
+      });
+
+      document.querySelectorAll('.rating-chip').forEach(btn => {
+        const chip = btn.getAttribute('data-chip');
+        btn.className = ratingChips.has(chip)
+          ? 'rating-chip min-h-[38px] px-3 py-1.5 rounded-xl border border-[#16A34A] bg-[#F0FDF4] text-xs font-bold text-[#14532D]'
+          : 'rating-chip min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50';
+      });
+    }
+
+    // =========================================================================
+    // 11. RENDERIZADO ROL 2: TIENDA (VALIDACIÓN DE CÓDIGO EXCLUSIVO)
+    // =========================================================================
+    function renderTiendaView() {
+      const gate = document.getElementById('tienda-auth-gate');
+      const workspace = document.getElementById('tienda-workspace');
+      const hintBox = document.getElementById('tienda-demo-codes-hint');
+
+      const tienda = authenticatedTiendaId
+        ? appState.tiendas.find(t => t.id === authenticatedTiendaId)
+        : null;
+
+      if (!tienda) {
+        authenticatedTiendaId = null;
+        gate.classList.remove('hidden');
+        workspace.classList.add('hidden');
+
+        // Mostrar ayuda solo en Modo Demo Local
+        if (engine.mode === 'local') {
+          hintBox.classList.remove('hidden');
+          if (appState.tiendas.length > 0) {
+            hintBox.innerHTML = `
+              <p class="font-bold">Modo Demo Local · Códigos activos creados por Admin:</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${appState.tiendas.map(t => `
+                  <button type="button" data-fill-code="${escapeHtml(t.codigoAcceso)}" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-mono font-bold text-[11px] hover:bg-amber-100">
+                    ${escapeHtml(t.codigoAcceso)} (${escapeHtml(t.nombre)})
+                  </button>
+                `).join('')}
+              </div>
+            `;
+            hintBox.querySelectorAll('[data-fill-code]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                document.getElementById('input-tienda-code').value = btn.getAttribute('data-fill-code');
+              });
+            });
+          } else {
+            hintBox.innerHTML = `
+              <p class="font-bold">Modo Demo Local · Sin comercios sembrados aún</p>
+              <p>Crea un comercio desde <strong>Admin (PIN 2026)</strong> para obtener tu código <code>THOR-XXXX</code>, o siembra uno de prueba rápida:</p>
+              <button type="button" id="btn-seed-demo-store" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F59E0B] text-slate-950 font-bold text-xs hover:bg-amber-600">
+                Crear comercio demo de prueba
+              </button>
+            `;
+            const quickBtn = document.getElementById('btn-seed-demo-store');
+            if (quickBtn) {
+              quickBtn.addEventListener('click', async () => {
+                const created = await engine.createStore({
+                  nombre: 'Tienda El Dorado Demo',
+                  categoria: 'tienda_barrio',
+                  lat: 7.0659,
+                  lng: -73.0951,
+                  barrio: 'Barrio El Dorado, Floridablanca',
+                  telefonoWhatsapp: '573102223344',
+                  nequi: '3102223344'
+                });
+                await engine.updateStoreCatalog(created.id, [
+                  { id: 'demo-1', nombre: 'Leche Entera 1L', precio: 4500, unidad: 'bolsa', disponible: true },
+                  { id: 'demo-2', nombre: 'Huevos AA x12', precio: 8200, unidad: 'docena', disponible: true }
+                ]);
+                document.getElementById('input-tienda-code').value = created.codigoAcceso;
+                showToast(`Comercio creado con código ${created.codigoAcceso}`, 'amber');
+              });
+            }
+          }
+        } else {
+          hintBox.classList.add('hidden');
+        }
+        return;
+      }
+
+      gate.classList.add('hidden');
+      workspace.classList.remove('hidden');
+
+      const cat = STORE_CATEGORIES[tienda.categoria] || STORE_CATEGORIES.tienda_barrio;
+      document.getElementById('tienda-auth-category').textContent = `${cat.emoji} ${cat.label} · Código ${tienda.codigoAcceso}`;
+      document.getElementById('tienda-auth-name').textContent = tienda.nombre;
+      document.getElementById('tienda-auth-meta').textContent = `${tienda.barrio} · WhatsApp ${tienda.telefonoWhatsapp} · Nequi ${tienda.nequi}`;
+
+      const madWrap = document.getElementById('new-prod-maduracion-wrap');
+      if (tienda.categoria === 'fruver') madWrap.classList.remove('hidden');
+      else madWrap.classList.add('hidden');
+
+      const catalogList = document.getElementById('tienda-catalog-list');
+      const catalog = tienda.catalogo || [];
+      if (catalog.length === 0) {
+        catalogList.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">Vitrina vacía. Pulsa <strong>+ Agregar Producto</strong> para publicar tus productos en el mapa.</div>`;
+      } else {
+        catalogList.innerHTML = catalog.map(prod => `
+          <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sm text-[#14532D]">${escapeHtml(prod.nombre)}</span>
+                ${prod.maduracion ? `<span class="text-[11px] font-semibold text-amber-700">· ${escapeHtml(prod.maduracion)}</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-500">${escapeHtml(prod.unidad)}</p>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-price-step="-200" data-prod-id="${prod.id}" class="min-h-[38px] min-w-[38px] rounded-lg border border-green-300 text-xs font-bold text-[#14532D] hover:bg-green-50">-200</button>
+              <input type="number" step="100" min="100" value="${prod.precio}" data-price-input="${prod.id}" class="w-24 min-h-[38px] px-2 rounded-lg border border-green-300 text-xs font-mono font-bold text-right tabular-nums" />
+              <button type="button" data-price-step="200" data-prod-id="${prod.id}" class="min-h-[38px] min-w-[38px] rounded-lg border border-green-300 text-xs font-bold text-[#14532D] hover:bg-green-50">+200</button>
+            </div>
+
+            <button type="button" data-toggle-stock="${prod.id}" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap ${prod.disponible ? 'bg-[#F0FDF4] border-green-400 text-[#14532D] hover:bg-green-100' : 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'}">
+              ${prod.disponible ? 'Disponible' : 'Agotado'}
+            </button>
+          </div>
+        `).join('');
+
+        catalogList.querySelectorAll('[data-toggle-stock]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const pid = btn.getAttribute('data-toggle-stock');
+            const nextCat = catalog.map(p => p.id === pid ? { ...p, disponible: !p.disponible } : p);
+            await engine.updateStoreCatalog(tienda.id, nextCat);
+            showToast('Disponibilidad actualizada en vivo');
+          });
+        });
+
+        catalogList.querySelectorAll('[data-price-step]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const pid = btn.getAttribute('data-prod-id');
+            const step = Number(btn.getAttribute('data-price-step'));
+            const nextCat = catalog.map(p => p.id === pid ? { ...p, precio: Math.max(100, p.precio + step) } : p);
+            await engine.updateStoreCatalog(tienda.id, nextCat);
+            showToast('Precio actualizado en vivo');
+          });
+        });
+
+        catalogList.querySelectorAll('[data-price-input]').forEach(inp => {
+          inp.addEventListener('change', async () => {
+            const pid = inp.getAttribute('data-price-input');
+            const val = Math.max(100, Number(inp.value) || 100);
+            const nextCat = catalog.map(p => p.id === pid ? { ...p, precio: val } : p);
+            await engine.updateStoreCatalog(tienda.id, nextCat);
+            showToast('Precio guardado');
+          });
+        });
+      }
+
+      const activeFlashes = appState.ofertas_relampago.filter(o => o.tiendaId === tienda.id && o.expiraEn > Date.now());
+      document.getElementById('tienda-active-flashes').innerHTML = activeFlashes.map(o => `
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs space-y-1">
+          <div class="flex justify-between font-bold text-amber-950">
+            <span>${escapeHtml(o.titulo)}</span>
+            <span class="font-mono tabular-nums">${fmtCOP(o.precioUnidad)}</span>
+          </div>
+          <p class="text-amber-800 tabular-nums">Stock: ${o.stockRestante}/${o.stockTotal} · ${(o.reservas || []).length} apartado(s)</p>
+          ${(o.reservas || []).length > 0 ? `<div class="pt-1 text-[11px] text-slate-700">Apartados: ${o.reservas.map(r => `${escapeHtml(r.vecinoNombre)} (${r.cantidad})`).join(', ')}</div>` : ''}
+        </div>
+      `).join('');
+
+      const storeOrders = appState.pedidos.filter(p => p.tiendaId === tienda.id);
+      const flashRevenue = activeFlashes.reduce((acc, o) => acc + (o.reservas || []).reduce((s, r) => s + r.cantidad, 0) * o.precioUnidad, 0);
+      const ordersRevenue = storeOrders.reduce((acc, p) => acc + Number(p.valorCompra || 0), 0);
+
+      document.getElementById('tienda-sales-total').textContent = fmtCOP(ordersRevenue + flashRevenue);
+      const salesList = document.getElementById('tienda-sales-list');
+      if (storeOrders.length === 0 && flashRevenue === 0) {
+        salesList.innerHTML = `<p class="text-xs text-slate-500 py-2">Aún no hay ventas hoy en ${escapeHtml(tienda.nombre)}.</p>`;
+      } else {
+        salesList.innerHTML = storeOrders.map(p => `
+          <div class="p-3 rounded-xl border border-green-200 text-xs space-y-1">
+            <div class="flex items-center justify-between font-bold text-[#14532D]">
+              <span>${escapeHtml(p.vecinoNombre)} · ${p.items.length} ítem(s)</span>
+              <span class="font-mono text-[#16A34A] tabular-nums">${fmtCOP(p.valorCompra)}</span>
+            </div>
+            <p class="text-slate-600">${p.items.map(i => `${i.cantidad}x ${escapeHtml(i.nombre)}`).join(', ')}</p>
+            <p class="text-[11px] text-slate-500">Estado: <strong class="capitalize">${p.estado.replace('_', ' ')}</strong></p>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 12. RENDERIZADO ROL 3: MENSAJERO
+    // =========================================================================
+    function renderMensajeroView() {
+      const selector = document.getElementById('mensajero-selector');
+      selector.innerHTML = appState.mensajeros.map(m =>
+        `<option value="${m.id}" ${m.id === selectedMensajeroId ? 'selected' : ''}>${escapeHtml(m.nombre)} (${m.estrellasPromedio.toFixed(1)} ★)</option>`
+      ).join('');
+
+      const msg = appState.mensajeros.find(m => m.id === selectedMensajeroId) || appState.mensajeros[0];
+      if (!msg) return;
+      selectedMensajeroId = msg.id;
+
+      const hasPriority = msg.estrellasPromedio >= 4.5;
+      document.getElementById('mensajero-profile-summary').textContent =
+        `Placa ${msg.placa} · ${msg.estrellasPromedio.toFixed(1)} ★ (${msg.totalViajes} viajes) · Nequi ${msg.nequi} ${hasPriority ? '· Sello de Confianza' : ''}`;
+
+      const prioBadge = document.getElementById('mensajero-priority-badge');
+      prioBadge.textContent = hasPriority ? 'Acceso Prioritario (30s) Activo' : 'Nivel Estándar (<4.5 ★)';
+      prioBadge.className = `text-xs font-bold ${hasPriority ? 'text-[#16A34A]' : 'text-slate-500'}`;
+
+      const activeExpressOrder = appState.pedidos.find(p =>
+        p.mensajeroId === msg.id && p.modalidad !== 'programado_nocturno' && (p.estado === 'asignado' || p.estado === 'en_camino')
+      );
+      const activeOrder = activeExpressOrder || appState.pedidos.find(p =>
+        p.mensajeroId === msg.id && (p.estado === 'asignado' || p.estado === 'en_camino')
+      );
+
+      document.getElementById('mensajero-antimulti-alert').classList.toggle('hidden', !activeExpressOrder);
+
+      const activeWrap = document.getElementById('mensajero-active-order');
+      if (!activeOrder) {
+        activeWrap.innerHTML = `<div class="p-4 rounded-xl bg-[#F0FDF4] border border-green-200 text-xs text-[#14532D] text-center">No tienes pedido en curso. Acepta un servicio del Radar para comenzar.</div>`;
+      } else {
+        const shortId = activeOrder.id.split('-')[1] || activeOrder.id;
+        const waMsg = `Hola ${activeOrder.vecinoNombre}, soy ${msg.nombre} de THOR por ANTHI (pedido #${shortId}). Te escribo para confirmar valores o recibir el comprobante Nequi (${msg.nequi}).`;
+        const waUrl = `https://wa.me/${normalizeWaPhone(activeOrder.vecinoWhatsapp)}?text=${encodeURIComponent(waMsg)}`;
+
+        let timerLine = '';
+        if (activeOrder.estado === 'en_camino' && activeOrder.recogidoEn) {
+          const rem = (activeOrder.recogidoEn + 10 * 60 * 1000) - Date.now();
+          timerLine = `
+            <div class="p-2.5 rounded-xl ${rem <= 0 ? 'bg-amber-50 border-[#F59E0B] text-amber-950' : 'bg-[#F0FDF4] border-green-300 text-[#14532D]'} border flex justify-between items-center text-xs font-bold">
+              <span>${rem <= 0 ? 'Tiempo excedido' : 'Cronómetro 10 min en curso'}</span>
+              <span class="font-mono text-base tabular-nums">${rem <= 0 ? '+' : ''}${formatMMSS(rem)}</span>
+            </div>
+          `;
+        }
+
+        activeWrap.innerHTML = `
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-[#F0FDF4] border border-green-200 space-y-1.5 text-xs">
+              <div class="flex justify-between font-bold text-[#14532D]">
+                <span>${escapeHtml(activeOrder.tiendaNombre)}</span>
+                <span class="font-mono tabular-nums">${fmtCOP(activeOrder.totalGeneral)}</span>
+              </div>
+              <p class="text-slate-700"><strong>Entregar en:</strong> ${escapeHtml(activeOrder.direccionEntrega)}</p>
+              ${activeOrder.puntoRecogida ? `<p class="text-slate-700"><strong>Recoger en:</strong> ${escapeHtml(activeOrder.puntoRecogida)}</p>` : ''}
+              <p class="text-slate-700"><strong>Vecino:</strong> ${escapeHtml(activeOrder.vecinoNombre)}</p>
+              <div class="pt-1 border-t border-green-200 space-y-0.5">
+                ${activeOrder.items.map(it => `
+                  <div class="flex justify-between text-slate-700">
+                    <span>${it.cantidad}x ${escapeHtml(it.nombre)}${it.maduracion ? ` (${escapeHtml(it.maduracion)})` : ''}</span>
+                    <span class="font-mono tabular-nums">${fmtCOP(it.precioEstimado * it.cantidad)}</span>
+                  </div>
+                `).join('')}
+              </div>
+              ${activeOrder.notas ? `<p class="text-amber-800 font-semibold pt-1">Nota: ${escapeHtml(activeOrder.notas)}</p>` : ''}
+            </div>
+
+            ${timerLine}
+
+            <div class="space-y-2">
+              ${activeOrder.estado === 'asignado' ? `
+                <button type="button" data-step-pickup="${activeOrder.id}" class="w-full min-h-[48px] px-4 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs sm:text-sm font-bold transition-colors">
+                  Paso 2: Ya compré y recogí (Iniciar Cronómetro 10 min)
+                </button>
+              ` : `
+                <button type="button" data-step-deliver="${activeOrder.id}" class="w-full min-h-[48px] px-4 rounded-xl bg-[#14532D] hover:bg-green-900 text-white text-xs sm:text-sm font-bold transition-colors">
+                  Paso 3: Pedido Entregado y Pagado
+                </button>
+              `}
+
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="w-full min-h-[44px] px-4 rounded-xl border border-[#16A34A] text-[#14532D] hover:bg-[#F0FDF4] text-xs font-bold flex items-center justify-center transition-colors">
+                WhatsApp al Vecino (${escapeHtml(activeOrder.vecinoNombre)})
+              </a>
+            </div>
+          </div>
+        `;
+
+        const pickupBtn = activeWrap.querySelector('[data-step-pickup]');
+        if (pickupBtn) {
+          pickupBtn.addEventListener('click', async () => {
+            await engine.markOrderPickedUp(activeOrder.id);
+            showToast('Cronómetro de 10 minutos iniciado');
+          });
+        }
+        const deliverBtn = activeWrap.querySelector('[data-step-deliver]');
+        if (deliverBtn) {
+          deliverBtn.addEventListener('click', async () => {
+            await engine.markOrderDelivered(activeOrder.id, msg.id);
+            showToast('Entrega completada. Calificación habilitada para el vecino.');
+          });
+        }
+      }
+
+      const pendingOrders = appState.pedidos.filter(p => p.estado === 'pendiente');
+      const radarList = document.getElementById('mensajero-radar-list');
+
+      if (pendingOrders.length === 0) {
+        radarList.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">Sin pedidos pendientes. Crea un pedido desde <strong>1. Vecino</strong> para verlo aquí en vivo.</div>`;
+      } else {
+        const now = Date.now();
+        radarList.innerHTML = pendingOrders.map(ped => {
+          const isConfianza = ped.tipo === 'mandado_confianza';
+          const isExpress = ped.modalidad !== 'programado_nocturno';
+          const lockedByActive = Boolean(activeExpressOrder && isExpress);
+          const lockedByConfianza = isConfianza && (!msg.verificadoConfianza || msg.estrellasPromedio <= 4.5);
+          const prioRemainingSec = ped.prioridadHasta && now < ped.prioridadHasta ? Math.ceil((ped.prioridadHasta - now) / 1000) : 0;
+          const lockedByPriority = !hasPriority && prioRemainingSec > 0;
+          const disabled = lockedByActive || lockedByConfianza || lockedByPriority;
+
+          let lockMsg = '';
+          if (lockedByActive) lockMsg = 'Completa tu entrega actual para mantener la garantía de 10 min';
+          else if (lockedByConfianza) lockMsg = 'Exclusivo para mensajeros con Sello de Confianza (>4.5 ★)';
+          else if (lockedByPriority) lockMsg = `Acceso Prioritario (>4.5 ★) · Disponible para ti en ${prioRemainingSec}s`;
+
+          return `
+            <article class="rounded-2xl border border-green-200 bg-white p-4 space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 text-xs font-bold text-[#16A34A]">
+                    <span>${isConfianza ? 'Mandado de Confianza' : ped.modalidad === 'programado_nocturno' ? 'Pedido Programado' : 'Pedido Express'}</span>
+                    ${hasPriority ? '<span class="text-[11px] text-[#F59E0B]">· Acceso Prioritario (30s)</span>' : ''}
+                  </div>
+                  <h3 class="font-display font-bold text-base text-[#14532D] mt-0.5">${escapeHtml(ped.tiendaNombre)}</h3>
+                  <p class="text-xs text-slate-600">Entrega: <strong>${escapeHtml(ped.direccionEntrega)}</strong></p>
+                  ${ped.puntoRecogida ? `<p class="text-xs text-slate-600">Recogida: ${escapeHtml(ped.puntoRecogida)}</p>` : ''}
+                </div>
+                <div class="text-right">
+                  <p class="text-[11px] text-slate-500">Tu ganancia domicilio</p>
+                  <p class="font-mono font-bold text-base text-[#16A34A] tabular-nums">${fmtCOP(ped.valorDomicilio)}</p>
+                  <p class="text-[11px] text-slate-600 font-mono tabular-nums">Total a cobrar: ${fmtCOP(ped.totalGeneral)}</p>
+                </div>
+              </div>
+
+              <div class="bg-[#F0FDF4] rounded-xl border border-green-200 p-2.5 text-xs space-y-1">
+                ${ped.items.map(it => `
+                  <div class="flex justify-between text-slate-700">
+                    <span>${it.cantidad}x ${escapeHtml(it.nombre)}${it.maduracion ? ` (${escapeHtml(it.maduracion)})` : ''}</span>
+                    <span class="font-mono tabular-nums">${fmtCOP(it.precioEstimado * it.cantidad)}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${lockMsg ? `<p class="text-xs font-bold text-amber-800">${escapeHtml(lockMsg)}</p>` : ''}
+
+              <button type="button" data-accept-order="${ped.id}" ${disabled ? 'disabled' : ''} class="w-full min-h-[46px] px-4 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs sm:text-sm font-bold transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
+                Paso 1: Aceptar Pedido
+              </button>
+            </article>
+          `;
+        }).join('');
+
+        radarList.querySelectorAll('[data-accept-order]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await engine.acceptOrderAtomic(btn.getAttribute('data-accept-order'), msg.id);
+              showToast('Pedido aceptado con bloqueo atómico.');
+            } catch (err) {
+              showToast(err.message || 'No se pudo aceptar el pedido', 'error');
+            }
+          });
+        });
+      }
+
+      const completed = appState.pedidos.filter(p => p.mensajeroId === msg.id && p.estado === 'entregado');
+      const compList = document.getElementById('mensajero-completed-list');
+      compList.innerHTML = completed.length === 0
+        ? `<p class="text-xs text-slate-500">Sin entregas completadas en esta sesión aún.</p>`
+        : completed.slice(0, 5).map(p => `
+            <div class="p-2.5 rounded-xl border border-green-200 flex justify-between items-center text-xs">
+              <div>
+                <p class="font-semibold text-[#14532D]">${escapeHtml(p.tiendaNombre)}</p>
+                <p class="text-slate-500">${escapeHtml(p.vecinoNombre)} · ${p.calificacion ? `${p.calificacion} ★` : 'Pendiente calificación'}</p>
+              </div>
+              <span class="font-mono font-bold text-[#16A34A] tabular-nums">+${fmtCOP(p.valorDomicilio)}</span>
+            </div>
+          `).join('');
+    }
+
+    // =========================================================================
+    // 13. RENDERIZADO PANEL ADMINISTRADOR
+    // =========================================================================
+    function renderAdminView() {
+      const gate = document.getElementById('admin-auth-gate');
+      const workspace = document.getElementById('admin-workspace');
+
+      if (!isAdminUnlocked) {
+        gate.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        return;
+      }
+
+      gate.classList.add('hidden');
+      workspace.classList.remove('hidden');
+
+      initAdminMap();
+      if (adminMap) {
+        setTimeout(() => {
+          adminMap.invalidateSize();
+          updateAdminPickPin(adminPickedCoords);
+        }, 80);
+      }
+
+      document.getElementById('admin-stores-count').textContent = `${appState.tiendas.length} comercio${appState.tiendas.length === 1 ? '' : 's'}`;
+      const listEl = document.getElementById('admin-stores-list');
+
+      if (appState.tiendas.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-4 text-center">No has registrado comercios todavía. Toca el mapa arriba y completa el formulario para generar el primer código <code>THOR-XXXX</code>.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.tiendas.map(t => {
+        const cat = STORE_CATEGORIES[t.categoria] || STORE_CATEGORIES.tienda_barrio;
+        const waMsg = `Hola ${t.nombre}, ya estás activo en THOR por ANTHI (Barrio El Dorado). Tu Código de Ingreso único para gestionar vitrina y ofertas relámpago es: ${t.codigoAcceso}`;
+        const waUrl = `https://wa.me/${normalizeWaPhone(t.telefonoWhatsapp)}?text=${encodeURIComponent(waMsg)}`;
+
+        return `
+          <article class="rounded-2xl border border-green-200 bg-[#F0FDF4]/60 p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-[#16A34A]">${cat.emoji} ${escapeHtml(cat.label)}</p>
+                <h3 class="font-display font-bold text-base text-[#14532D]">${escapeHtml(t.nombre)}</h3>
+                <p class="text-[11px] text-slate-600">${escapeHtml(t.barrio)} · Nequi ${escapeHtml(t.nequi)}</p>
+              </div>
+              <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-xl bg-white border border-green-300 text-[#14532D] tabular-nums">
+                ${escapeHtml(t.codigoAcceso)}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-copy-code="${escapeHtml(t.codigoAcceso)}" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-white border border-green-300 text-xs font-bold text-[#14532D] hover:bg-green-50">
+                Copiar código
+              </button>
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 min-h-[40px] px-3 py-1.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold flex items-center justify-center">
+                Enviar por WhatsApp
+              </a>
+              <button type="button" data-delete-store="${t.id}" class="min-h-[40px] px-2.5 py-1.5 rounded-xl border border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold">
+                Eliminar
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-copy-code]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const code = btn.getAttribute('data-copy-code');
+          try {
+            await navigator.clipboard.writeText(code);
+            showToast(`Código ${code} copiado al portapapeles`);
+          } catch {
+            showToast(`Código: ${code}`);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-delete-store]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-delete-store');
+          if (authenticatedTiendaId === id) authenticatedTiendaId = null;
+          await engine.deleteStore(id);
+          showToast('Comercio eliminado del mapa');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 14. CAMBIO DE ROLES Y EVENTOS GLOBALES
+    // =========================================================================
+    function switchRole(role) {
+      activeRole = role;
+      document.getElementById('view-vecino').classList.toggle('hidden', role !== 'vecino');
+      document.getElementById('view-tienda').classList.toggle('hidden', role !== 'tienda');
+      document.getElementById('view-mensajero').classList.toggle('hidden', role !== 'mensajero');
+      document.getElementById('view-admin').classList.toggle('hidden', role !== 'admin');
+      document.getElementById('btn-floating-confianza').classList.toggle('hidden', role !== 'vecino');
+
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        const target = btn.getAttribute('data-role-btn');
+        const isCurrent = target === role;
+        if (target === 'admin') {
+          btn.className = `role-btn min-h-[40px] px-2.5 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+            isCurrent ? 'bg-[#14532D] text-white border-[#14532D]' : 'bg-white text-[#14532D] border-green-200 hover:bg-green-50'
+          }`;
+        } else {
+          btn.className = `role-btn flex-1 sm:flex-initial min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+            isCurrent ? 'bg-[#16A34A] text-white shadow-xs' : 'text-[#14532D] hover:bg-green-100'
+          }`;
+        }
+      });
+
+      if (role === 'vecino' && map) setTimeout(() => map.invalidateSize(), 80);
+      renderAll();
+      checkPendingMandatoryRating();
+    }
+
+    function renderAll() {
+      document.getElementById('sync-status-text').textContent = engine.mode === 'firebase' ? 'En vivo · Firebase' : 'En vivo · Demo Local';
+      if (activeRole === 'vecino') renderVecinoView();
+      if (activeRole === 'tienda') renderTiendaView();
+      if (activeRole === 'mensajero') renderMensajeroView();
+      if (activeRole === 'admin') renderAdminView();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchRole(btn.getAttribute('data-role-btn')));
+      });
+
+      // Bottom sheet tienda
+      document.getElementById('btn-close-store-sheet').addEventListener('click', closeStoreSheet);
+      document.getElementById('store-sheet-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'store-sheet-backdrop') closeStoreSheet();
+      });
+
+      document.querySelectorAll('.modality-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sheetModality = btn.getAttribute('data-modality');
+          renderStoreSheetBody();
+        });
+      });
+
+      document.getElementById('btn-add-manual-item').addEventListener('click', () => {
+        const nameEl = document.getElementById('manual-item-name');
+        const qtyEl = document.getElementById('manual-item-qty');
+        const priceEl = document.getElementById('manual-item-price');
+        const nombre = nameEl.value.trim();
+        const cantidad = Math.max(1, Number(qtyEl.value) || 1);
+        const precioEstimado = Math.max(100, Number(priceEl.value) || 0);
+        if (!nombre || precioEstimado <= 0) {
+          showToast('Escribe nombre y valor estimado del producto', 'error');
+          return;
+        }
+        sheetManualItems.push({ nombre, cantidad, precioEstimado });
+        nameEl.value = '';
+        qtyEl.value = '1';
+        priceEl.value = '';
+        renderStoreSheetBody();
+      });
+
+      document.getElementById('btn-submit-store-order').addEventListener('click', async () => {
+        const tienda = appState.tiendas.find(t => t.id === sheetStoreId);
+        if (!tienda) return;
+
+        const vecinoNombre = document.getElementById('order-vecino-nombre').value.trim();
+        const vecinoWhatsapp = document.getElementById('order-vecino-whatsapp').value.trim();
+        const direccionEntrega = document.getElementById('order-direccion').value.trim();
+        const notas = document.getElementById('order-notas').value.trim();
+
+        if (!vecinoNombre || !vecinoWhatsapp || !direccionEntrega) {
+          showToast('Completa tu nombre, WhatsApp y dirección', 'error');
+          return;
+        }
+
+        saveNeighborPref({ nombre: vecinoNombre, whatsapp: vecinoWhatsapp, direccion: direccionEntrega });
+
+        const items = [
+          ...Object.values(sheetCart).map(it => ({
+            nombre: it.nombre,
+            cantidad: it.cantidad,
+            precioEstimado: it.precioEstimado,
+            maduracion: it.maduracion || ''
+          })),
+          ...sheetManualItems
+        ];
+
+        const valorCompra = items.reduce((acc, it) => acc + it.precioEstimado * it.cantidad, 0);
+        await engine.createOrder({
+          tipo: 'tienda',
+          tiendaId: tienda.id,
+          tiendaNombre: tienda.nombre,
+          items,
+          valorCompra,
+          valorDomicilio: DOMICILIO_FIJO_BARRIO,
+          direccionEntrega,
+          destCoords: neighborDeliveryPoint,
+          modalidad: sheetModality,
+          notas,
+          vecinoNombre,
+          vecinoWhatsapp
+        });
+
+        closeStoreSheet();
+        showToast('¡Pedido enviado al radar de mensajeros!');
+      });
+
+      // Modal Mandado de Confianza
+      document.getElementById('btn-floating-confianza').addEventListener('click', () => {
+        const pref = getNeighborPref();
+        document.getElementById('confianza-vecino-nombre').value = pref.nombre;
+        document.getElementById('confianza-vecino-whatsapp').value = pref.whatsapp;
+        document.getElementById('confianza-punto-b').value = pref.direccion;
+        document.getElementById('confianza-modal-backdrop').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-confianza').addEventListener('click', () => {
+        document.getElementById('confianza-modal-backdrop').classList.add('hidden');
+      });
+
+      document.querySelectorAll('.confianza-tipo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          confianzaTipo = btn.getAttribute('data-confianza-tipo');
+          document.querySelectorAll('.confianza-tipo-btn').forEach(b => {
+            const active = b.getAttribute('data-confianza-tipo') === confianzaTipo;
+            b.className = active
+              ? 'confianza-tipo-btn min-h-[44px] rounded-xl border border-[#16A34A] bg-[#F0FDF4] text-[#14532D] text-xs font-bold'
+              : 'confianza-tipo-btn min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold';
+          });
+        });
+      });
+
+      document.getElementById('form-confianza').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const puntoA = document.getElementById('confianza-punto-a').value.trim();
+        const puntoB = document.getElementById('confianza-punto-b').value.trim();
+        const valorDeclarado = Number(document.getElementById('confianza-valor').value) || 0;
+        const vecinoNombre = document.getElementById('confianza-vecino-nombre').value.trim();
+        const vecinoWhatsapp = document.getElementById('confianza-vecino-whatsapp').value.trim();
+        const notas = document.getElementById('confianza-notas').value.trim();
+
+        saveNeighborPref({ nombre: vecinoNombre, whatsapp: vecinoWhatsapp, direccion: puntoB });
+
+        await engine.createOrder({
+          tipo: 'mandado_confianza',
+          tiendaId: null,
+          tiendaNombre: `Mandado de Confianza: ${confianzaTipo}`,
+          items: [{ nombre: `${confianzaTipo} (Valor declarado ${fmtCOP(valorDeclarado)})`, cantidad: 1, precioEstimado: 0 }],
+          valorCompra: 0,
+          valorDomicilio: DOMICILIO_FIJO_BARRIO,
+          puntoRecogida: puntoA,
+          direccionEntrega: puntoB,
+          destCoords: neighborDeliveryPoint,
+          valorDeclarado,
+          modalidad: 'express',
+          notas,
+          vecinoNombre,
+          vecinoWhatsapp
+        });
+
+        document.getElementById('confianza-modal-backdrop').classList.add('hidden');
+        showToast('Mandado de Confianza enviado a mensajeros verificados (>4.5 ★)');
+      });
+
+      // Modal Calificación
+      document.querySelectorAll('.rating-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chip = btn.getAttribute('data-chip');
+          if (ratingChips.has(chip)) ratingChips.delete(chip);
+          else ratingChips.add(chip);
+          renderRatingControls();
+        });
+      });
+
+      document.getElementById('btn-submit-rating').addEventListener('click', async () => {
+        if (!ratingOrderId) return;
+        const extra = document.getElementById('rating-comment').value.trim();
+        const combined = [...Array.from(ratingChips), extra].filter(Boolean).join(' · ');
+        const targetId = ratingOrderId;
+        ratingOrderId = null;
+        document.getElementById('rating-modal-backdrop').classList.add('hidden');
+        await engine.submitRating(targetId, ratingStars, combined);
+        showToast('¡Gracias! Calificación registrada y promedio actualizado.');
+      });
+
+      // Acceso por código en Rol 2: Tienda
+      document.getElementById('form-tienda-login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('input-tienda-code').value.trim().toUpperCase();
+        const found = appState.tiendas.find(t => (t.codigoAcceso || '').toUpperCase() === code);
+        if (!found) {
+          showToast('Código inválido o comercio no encontrado', 'error');
+          return;
+        }
+        authenticatedTiendaId = found.id;
+        renderTiendaView();
+        showToast(`Bienvenido, ${found.nombre}`);
+      });
+
+      document.getElementById('btn-tienda-logout').addEventListener('click', () => {
+        authenticatedTiendaId = null;
+        document.getElementById('input-tienda-code').value = '';
+        renderTiendaView();
+      });
+
+      document.getElementById('btn-toggle-add-product').addEventListener('click', () => {
+        document.getElementById('form-add-product').classList.toggle('hidden');
+      });
+      document.getElementById('btn-cancel-add-product').addEventListener('click', () => {
+        document.getElementById('form-add-product').classList.add('hidden');
+      });
+
+      document.getElementById('form-add-product').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const tienda = appState.tiendas.find(t => t.id === authenticatedTiendaId);
+        if (!tienda) return;
+        const nombre = document.getElementById('new-prod-nombre').value.trim();
+        const precio = Math.max(100, Number(document.getElementById('new-prod-precio').value) || 1000);
+        const unidad = document.getElementById('new-prod-unidad').value.trim();
+        const maduracion = document.getElementById('new-prod-maduracion').value;
+
+        const nextCat = [
+          ...(tienda.catalogo || []),
+          { id: 'prod-' + Date.now(), nombre, precio, unidad, disponible: true, ...(maduracion ? { maduracion } : {}) }
+        ];
+        await engine.updateStoreCatalog(tienda.id, nextCat);
+        e.target.reset();
+        document.getElementById('form-add-product').classList.add('hidden');
+        showToast('Producto agregado a tu vitrina');
+      });
+
+      document.getElementById('form-create-flash').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const tienda = appState.tiendas.find(t => t.id === authenticatedTiendaId);
+        if (!tienda) return;
+        await engine.createFlashOffer({
+          tienda,
+          titulo: document.getElementById('flash-titulo').value.trim(),
+          descripcion: document.getElementById('flash-desc').value.trim(),
+          precioUnidad: document.getElementById('flash-precio').value,
+          stockTotal: document.getElementById('flash-stock').value,
+          minutos: document.getElementById('flash-minutos').value
+        });
+        e.target.reset();
+        showToast('¡Oferta relámpago publicada para todo El Dorado!', 'amber');
+      });
+
+      // Rol 3: Mensajero
+      document.getElementById('mensajero-selector').addEventListener('change', (e) => {
+        selectedMensajeroId = e.target.value;
+        renderMensajeroView();
+      });
+
+      // Panel Administrador
+      document.getElementById('form-admin-login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pin = document.getElementById('input-admin-pin').value.trim();
+        if (pin !== ADMIN_MASTER_PIN) {
+          showToast('PIN maestro incorrecto', 'error');
+          return;
+        }
+        isAdminUnlocked = true;
+        document.getElementById('input-admin-pin').value = '';
+        renderAdminView();
+        showToast('Panel Administrador desbloqueado');
+      });
+
+      document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        isAdminUnlocked = false;
+        renderAdminView();
+      });
+
+      document.getElementById('form-admin-create-store').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const created = await engine.createStore({
+          nombre: document.getElementById('admin-store-name').value.trim(),
+          categoria: document.getElementById('admin-store-category').value,
+          lat: adminPickedCoords[0],
+          lng: adminPickedCoords[1],
+          barrio: document.getElementById('admin-store-barrio').value.trim(),
+          telefonoWhatsapp: document.getElementById('admin-store-whatsapp').value.trim(),
+          nequi: document.getElementById('admin-store-nequi').value.trim()
+        });
+        e.target.reset();
+        document.getElementById('admin-store-barrio').value = 'Barrio El Dorado, Floridablanca';
+        showToast(`Comercio creado · Código: ${created.codigoAcceso}`, 'amber');
+      });
+
+      // Reiniciar Demo discreto
+      const resetBtn = document.getElementById('btn-reset-demo');
+      const resetBox = document.getElementById('reset-confirm-box');
+      resetBtn.addEventListener('click', () => {
+        resetBtn.classList.add('hidden');
+        resetBox.classList.remove('hidden');
+        resetBox.classList.add('flex');
+      });
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+        resetBox.classList.add('hidden');
+        resetBox.classList.remove('flex');
+        resetBtn.classList.remove('hidden');
+      });
+      document.getElementById('btn-reset-confirm').addEventListener('click', async () => {
+        authenticatedTiendaId = null;
+        neighborDeliveryPoint = null;
+        if (userDeliveryLayer) userDeliveryLayer.clearLayers();
+        await engine.resetDemo();
+        resetBox.classList.add('hidden');
+        resetBox.classList.remove('flex');
+        resetBtn.classList.remove('hidden');
+        setMapHint('Toca el mapa para fijar "Mi punto de entrega"');
+        showToast('Demo reiniciado: mapa limpio en El Dorado');
+      });
+    }
+
+    // =========================================================================
+    // 15. ARRANQUE PRINCIPAL + TICKER DE 1 SEGUNDO
+    // =========================================================================
+    async function bootstrap() {
+      setupPWA();
+      initMap();
+      bindEvents();
+
+      engine.subscribe((nextState) => {
+        appState = nextState;
+        renderAll();
+        checkPendingMandatoryRating();
+      });
+
+      await engine.init();
+      switchRole('vecino');
+
+      const splash = document.getElementById('app-splash');
+      if (splash) {
+        setTimeout(() => {
+          splash.style.opacity = '0';
+          splash.style.pointerEvents = 'none';
+          setTimeout(() => splash.remove(), 320);
+        }, 420);
+      }
+
+      setInterval(() => {
+        const hasLiveTimers = appState.pedidos.some(p =>
+          p.estado === 'en_camino' || (p.estado === 'pendiente' && p.prioridadHasta && Date.now() < p.prioridadHasta + 2000)
+        );
+        if (!hasLiveTimers) return;
+        if (activeRole === 'vecino') {
+          renderVecinoLiveTracking();
+          renderCourierRouteOnMap();
+        } else if (activeRole === 'mensajero') {
+          renderMensajeroView();
+        }
+      }, 1000);
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
