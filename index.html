@@ -1119,7 +1119,12 @@
           valorDomicilio: Number(orderData.valorDomicilio || DOMICILIO_FIJO_BARRIO),
           totalGeneral: Number(orderData.valorCompra || 0) + Number(orderData.valorDomicilio || DOMICILIO_FIJO_BARRIO),
           direccionEntrega: orderData.direccionEntrega,
+          origenCoords: orderData.origenCoords || null,
           destCoords: orderData.destCoords || null,
+          mensajeroCoords: orderData.mensajeroCoords || null,
+          mensajeroUbicacionEn: null,
+          rutaProgreso: 0,
+          ubicacionFuente: '',
           puntoRecogida: orderData.puntoRecogida || null,
           valorDeclarado: orderData.valorDeclarado || null,
           modalidad: orderData.modalidad || 'express',
@@ -1137,6 +1142,7 @@
           creadoEn: now,
           prioridadHasta: now + 30000,
           recogidoEn: null,
+          entregadoEn: null,
           tiempoMetaMinutos: 10,
           calificacion: null,
           comentarioCalificacion: ''
@@ -1299,32 +1305,67 @@
         }
       }
 
-      async markOrderPickedUp(pedidoId) {
+      async markOrderPickedUp(pedidoId, routeMeta = {}) {
         const recogidoEn = Date.now();
+        const patch = {
+          estado: 'en_camino',
+          preparacionEstado: 'listo_para_recoger',
+          recogidoEn,
+          rutaProgreso: 0.06,
+          mensajeroUbicacionEn: recogidoEn,
+          ubicacionFuente: routeMeta.ubicacionFuente || 'ruta_barrio'
+        };
+        if (Array.isArray(routeMeta.origenCoords)) patch.origenCoords = routeMeta.origenCoords;
+        if (Array.isArray(routeMeta.destCoords)) patch.destCoords = routeMeta.destCoords;
+        if (Array.isArray(routeMeta.mensajeroCoords)) patch.mensajeroCoords = routeMeta.mensajeroCoords;
+
         if (this.mode === 'firebase') {
           const { db, fs } = this.fb;
-          await fs.updateDoc(fs.doc(db, 'pedidos', pedidoId), {
-            estado: 'en_camino',
-            preparacionEstado: 'listo_para_recoger',
-            recogidoEn
-          });
+          await fs.updateDoc(fs.doc(db, 'pedidos', pedidoId), patch);
           return;
         }
         const latest = this.loadLocalState();
         const ped = latest.pedidos.find(p => p.id === pedidoId);
         if (ped) {
-          ped.estado = 'en_camino';
-          ped.preparacionEstado = 'listo_para_recoger';
-          ped.recogidoEn = recogidoEn;
+          Object.assign(ped, patch);
           this.saveLocalState(latest);
         }
       }
 
+      async updateOrderCourierLocation(pedidoId, coords, progreso = null, fuente = '') {
+        if (!Array.isArray(coords) || coords.length !== 2) return;
+        const now = Date.now();
+        if (this.mode === 'firebase') {
+          const { db, fs } = this.fb;
+          const patch = {
+            mensajeroCoords: coords,
+            mensajeroUbicacionEn: now
+          };
+          if (progreso !== null) patch.rutaProgreso = progreso;
+          if (fuente) patch.ubicacionFuente = fuente;
+          await fs.updateDoc(fs.doc(db, 'pedidos', pedidoId), patch);
+          return;
+        }
+        const latest = this.loadLocalState();
+        const ped = latest.pedidos.find(p => p.id === pedidoId);
+        if (!ped || ped.estado !== 'en_camino') return;
+        ped.mensajeroCoords = coords;
+        ped.mensajeroUbicacionEn = now;
+        if (progreso !== null) ped.rutaProgreso = progreso;
+        if (fuente) ped.ubicacionFuente = fuente;
+        this.saveLocalState(latest);
+      }
+
       async markOrderDelivered(pedidoId, mensajeroId) {
+        const entregadoEn = Date.now();
         if (this.mode === 'firebase') {
           const { db, fs } = this.fb;
           const batch = fs.writeBatch(db);
-          batch.update(fs.doc(db, 'pedidos', pedidoId), { estado: 'entregado' });
+          batch.update(fs.doc(db, 'pedidos', pedidoId), {
+            estado: 'entregado',
+            entregadoEn,
+            rutaProgreso: 1
+          });
           batch.update(fs.doc(db, 'mensajeros', mensajeroId), { pedidoActivoId: null });
           await batch.commit();
           return;
@@ -1332,7 +1373,11 @@
         const latest = this.loadLocalState();
         const ped = latest.pedidos.find(p => p.id === pedidoId);
         const msg = latest.mensajeros.find(m => m.id === mensajeroId);
-        if (ped) ped.estado = 'entregado';
+        if (ped) {
+          ped.estado = 'entregado';
+          ped.entregadoEn = entregadoEn;
+          ped.rutaProgreso = 1;
+        }
         if (msg) msg.pedidoActivoId = null;
         this.saveLocalState(latest);
       }
@@ -1520,6 +1565,50 @@
     // Mapa Leaflet exclusivo del Administrador (Vista 4)
     let adminMap = null;
     let adminPickLayer = null;
+
+    // Seguimiento visual en vivo del domiciliario en Vista Vecino + Rastreo en Vista Mensajero
+    const vecinoTrackMaps = {}; // { [pedidoId]: { map, courierMarker, destMarker, routeLine, originMarker } }
+    let lastTrackingRenderSig = '';
+    let courierTrackInterval = null;
+    let courierGeoWatchId = null;
+    let activeTrackedOrderId = null;
+
+    function getDefaultElDoradoDestCoords(tiendaId = null) {
+      const store = tiendaId ? appState.tiendas.find(t => t.id === tiendaId) : null;
+      const baseLat = store ? Number(store.lat) : PILOT_CENTER[0];
+      const baseLng = store ? Number(store.lng) : PILOT_CENTER[1];
+      return [
+        Number((baseLat - 0.00145).toFixed(5)),
+        Number((baseLng + 0.00165).toFixed(5))
+      ];
+    }
+
+    function getOrderRouteEndpoints(order) {
+      const store = order.tiendaId ? appState.tiendas.find(t => t.id === order.tiendaId) : null;
+      const originCoords = Array.isArray(order.origenCoords)
+        ? order.origenCoords
+        : store
+          ? [Number(store.lat), Number(store.lng)]
+          : [PILOT_CENTER[0] + 0.0005, PILOT_CENTER[1] - 0.0006];
+      const destCoords = Array.isArray(order.destCoords)
+        ? order.destCoords
+        : getDefaultElDoradoDestCoords(order.tiendaId);
+      const courierCoords = Array.isArray(order.mensajeroCoords)
+        ? order.mensajeroCoords
+        : originCoords;
+      return { originCoords, destCoords, courierCoords };
+    }
+
+    function haversineMeters(a, b) {
+      const toRad = (d) => (d * Math.PI) / 180;
+      const R = 6371000;
+      const dLat = toRad(b[0] - a[0]);
+      const dLng = toRad(b[1] - a[1]);
+      const lat1 = toRad(a[0]);
+      const lat2 = toRad(b[0]);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
 
     // =========================================================================
     // 6. PWA DINÁMICA (USANDO EXACTAMENTE ./logo.png SIN REDISEÑAR)
@@ -1889,14 +1978,149 @@
       });
     }
 
+    function destroyVecinoTrackingMaps(keepOrderIds = new Set()) {
+      Object.keys(vecinoTrackMaps).forEach(pid => {
+        if (!keepOrderIds.has(pid)) {
+          try { vecinoTrackMaps[pid].map.remove(); } catch {}
+          delete vecinoTrackMaps[pid];
+        }
+      });
+    }
+
+    function createCourierMotoIcon(courierName = 'Mensajero') {
+      const first = (courierName || 'Mensajero').split(' ')[0];
+      return L.divIcon({
+        className: 'anthi-pin',
+        iconSize: [132, 42],
+        iconAnchor: [66, 21],
+        html: `
+          <div style="display:flex;align-items:center;justify-content:center;gap:5px;background:#F59E0B;color:#0F172A;padding:5px 10px;border-radius:14px;font-size:11.5px;font-weight:900;border:2.5px solid #14532D;white-space:nowrap;box-shadow:0 4px 12px rgba(245,158,11,0.55);pointer-events:auto;">
+            <span style="font-size:15px;line-height:1;">🏍️</span>
+            <span>${escapeHtml(first)}</span>
+          </div>
+        `
+      });
+    }
+
+    function syncVecinoApproachMaps(activeOrders) {
+      if (typeof L === 'undefined') return;
+      const enCaminoOrders = activeOrders.filter(o => o.estado === 'en_camino');
+      const keepIds = new Set(enCaminoOrders.map(o => o.id));
+      destroyVecinoTrackingMaps(keepIds);
+
+      enCaminoOrders.forEach(order => {
+        const mapEl = document.getElementById(`vecino-approach-map-${order.id}`);
+        if (!mapEl) return;
+
+        const { originCoords, destCoords, courierCoords } = getOrderRouteEndpoints(order);
+        const existing = vecinoTrackMaps[order.id];
+
+        if (!existing || existing.el !== mapEl) {
+          if (existing) {
+            try { existing.map.remove(); } catch {}
+          }
+          const trackMap = L.map(mapEl, {
+            zoomControl: true,
+            attributionControl: false
+          }).setView(destCoords, 16);
+
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+          }).addTo(trackMap);
+
+          const routeLine = L.polyline([courierCoords, destCoords], {
+            color: '#16A34A',
+            weight: 4,
+            dashArray: '7, 8',
+            opacity: 0.92
+          }).addTo(trackMap);
+
+          const destIcon = createHousePinIcon({
+            name: 'Tu entrega',
+            houseColor: '#14532D',
+            borderColor: '#F59E0B',
+            labelBg: '#14532D',
+            labelText: '#FEF08A',
+            badgeEmoji: '🏠'
+          });
+          const destMarker = L.marker(destCoords, { icon: destIcon }).addTo(trackMap);
+          const courierMarker = L.marker(courierCoords, {
+            icon: createCourierMotoIcon(order.mensajeroNombre),
+            zIndexOffset: 600
+          }).addTo(trackMap);
+
+          const bounds = L.latLngBounds([originCoords, courierCoords, destCoords]);
+          trackMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 17 });
+          setTimeout(() => {
+            try { trackMap.invalidateSize(); } catch {}
+          }, 90);
+
+          vecinoTrackMaps[order.id] = {
+            el: mapEl,
+            map: trackMap,
+            routeLine,
+            destMarker,
+            courierMarker
+          };
+        } else {
+          existing.courierMarker.setLatLng(courierCoords);
+          existing.courierMarker.setIcon(createCourierMotoIcon(order.mensajeroNombre));
+          existing.destMarker.setLatLng(destCoords);
+          existing.routeLine.setLatLngs([courierCoords, destCoords]);
+        }
+
+        const distEl = document.querySelector(`[data-live-distance="${order.id}"]`);
+        if (distEl) {
+          const distMeters = Math.max(15, Math.round(haversineMeters(courierCoords, destCoords)));
+          distEl.textContent = distMeters >= 1000
+            ? `A ${(distMeters / 1000).toFixed(1)} km de tu punto de entrega`
+            : `A ~${distMeters} m de tu punto de entrega`;
+        }
+      });
+    }
+
+    function updateVecinoLiveTimersOnly(activeOrders) {
+      activeOrders.forEach(order => {
+        if (order.estado !== 'en_camino' || !order.recogidoEn) return;
+        const deadline = (order.recogidoEn || Date.now()) + (order.tiempoMetaMinutos || 10) * 60 * 1000;
+        const remaining = deadline - Date.now();
+        const isOvertime = remaining <= 0;
+
+        const timerEl = document.querySelector(`[data-live-timer="${order.id}"]`);
+        if (timerEl) {
+          timerEl.textContent = `${isOvertime ? '+' : ''}${formatMMSS(remaining)}`;
+          timerEl.className = `font-mono font-bold text-2xl tabular-nums ${isOvertime ? 'text-[#F59E0B]' : 'text-[#16A34A]'}`;
+        }
+        const labelEl = document.querySelector(`[data-live-timer-label="${order.id}"]`);
+        if (labelEl) {
+          labelEl.textContent = isOvertime ? 'Alerta >10 min · Garantía activa' : 'Cronómetro de entrega (10:00)';
+        }
+      });
+    }
+
     function renderVecinoLiveTracking() {
       const container = document.getElementById('vecino-live-tracking-container');
       const activeOrders = appState.pedidos.filter(p => p.estado !== 'entregado');
 
       if (activeOrders.length === 0) {
+        lastTrackingRenderSig = '';
+        destroyVecinoTrackingMaps(new Set());
         container.innerHTML = '';
         return;
       }
+
+      const nextSig = activeOrders
+        .map(o => `${o.id}|${o.estado}|${o.preparacionEstado}|${o.mensajeroId || ''}|${o.recogidoEn || ''}`)
+        .join(';;');
+
+      if (nextSig === lastTrackingRenderSig && container.children.length > 0) {
+        updateVecinoLiveTimersOnly(activeOrders);
+        syncVecinoApproachMaps(activeOrders);
+        return;
+      }
+
+      lastTrackingRenderSig = nextSig;
+      destroyVecinoTrackingMaps(new Set());
 
       container.innerHTML = activeOrders.map(order => {
         const shortId = order.id.split('-')[1] || order.id;
@@ -1934,20 +2158,38 @@
         }
 
         let timerHtml = '';
-        if (order.estado === 'en_camino' && order.recogidoEn) {
+        let approachMapHtml = '';
+        if (order.estado === 'en_camino') {
           const deadline = (order.recogidoEn || Date.now()) + (order.tiempoMetaMinutos || 10) * 60 * 1000;
           const remaining = deadline - Date.now();
           const isOvertime = remaining <= 0;
+          const { courierCoords, destCoords } = getOrderRouteEndpoints(order);
+          const distMeters = Math.max(15, Math.round(haversineMeters(courierCoords, destCoords)));
 
           timerHtml = `
             <div class="rounded-xl p-3 border ${isOvertime ? 'bg-amber-50 border-[#F59E0B] text-amber-950' : 'bg-[#F0FDF4] border-green-300 text-[#14532D]'} flex items-center justify-between gap-2">
               <div>
-                <p class="text-[11px] font-bold uppercase tracking-wide">${isOvertime ? 'Alerta >10 min · Garantía activa' : 'Cronómetro de entrega (10:00)'}</p>
+                <p data-live-timer-label="${order.id}" class="text-[11px] font-bold uppercase tracking-wide">${isOvertime ? 'Alerta >10 min · Garantía activa' : 'Cronómetro de entrega (10:00)'}</p>
                 <p class="text-xs opacity-80">${isOvertime ? 'Tu mensajero está muy cerca de tu puerta' : 'Entrega directa en tu puerta'}</p>
               </div>
-              <div class="font-mono font-bold text-2xl tabular-nums ${isOvertime ? 'text-[#F59E0B]' : 'text-[#16A34A]'}">
+              <div data-live-timer="${order.id}" class="font-mono font-bold text-2xl tabular-nums ${isOvertime ? 'text-[#F59E0B]' : 'text-[#16A34A]'}">
                 ${isOvertime ? '+' : ''}${formatMMSS(remaining)}
               </div>
+            </div>
+          `;
+
+          approachMapHtml = `
+            <div class="rounded-2xl border border-green-300 bg-[#F0FDF4] overflow-hidden shadow-xs">
+              <div class="px-3 py-2 bg-[#14532D] text-white flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse shrink-0"></span>
+                  <span data-live-distance="${order.id}" class="font-bold truncate">A ~${distMeters} m de tu punto de entrega</span>
+                </div>
+                <button type="button" data-recenter-track="${order.id}" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold whitespace-nowrap">
+                  Centrar ruta
+                </button>
+              </div>
+              <div id="vecino-approach-map-${order.id}" class="w-full h-52 sm:h-56 z-10"></div>
             </div>
           `;
         }
@@ -1986,6 +2228,8 @@
                 <span class="block truncate">Calificar 1-5 ★</span>
               </div>
             </div>
+
+            ${approachMapHtml}
 
             ${timerHtml}
 
@@ -2039,6 +2283,20 @@
           </div>
         `;
       }).join('');
+
+      syncVecinoApproachMaps(activeOrders);
+
+      container.querySelectorAll('[data-recenter-track]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const oid = btn.getAttribute('data-recenter-track');
+          const order = appState.pedidos.find(p => p.id === oid);
+          const entry = vecinoTrackMaps[oid];
+          if (order && entry) {
+            const { courierCoords, destCoords } = getOrderRouteEndpoints(order);
+            entry.map.fitBounds(L.latLngBounds([courierCoords, destCoords]), { padding: [36, 36], maxZoom: 17 });
+          }
+        });
+      });
 
       container.querySelectorAll('[data-copy-nequi]').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -2731,10 +2989,22 @@
         let timerLine = '';
         if (activeOrder.estado === 'en_camino' && activeOrder.recogidoEn) {
           const rem = (activeOrder.recogidoEn + 10 * 60 * 1000) - Date.now();
+          const { courierCoords, destCoords } = getOrderRouteEndpoints(activeOrder);
+          const distM = Math.max(15, Math.round(haversineMeters(courierCoords, destCoords)));
+          const pct = Math.min(95, Math.max(6, Math.round((activeOrder.rutaProgreso || 0.06) * 100)));
           timerLine = `
-            <div class="p-2.5 rounded-xl ${rem <= 0 ? 'bg-amber-50 border-[#F59E0B] text-amber-950' : 'bg-[#F0FDF4] border-green-300 text-[#14532D]'} border flex justify-between items-center text-xs font-bold">
-              <span>${rem <= 0 ? 'Tiempo excedido' : 'Cronómetro 10 min en curso'}</span>
-              <span class="font-mono text-base tabular-nums">${rem <= 0 ? '+' : ''}${formatMMSS(rem)}</span>
+            <div class="p-2.5 rounded-xl ${rem <= 0 ? 'bg-amber-50 border-[#F59E0B] text-amber-950' : 'bg-[#F0FDF4] border-green-300 text-[#14532D]'} border space-y-1.5">
+              <div class="flex justify-between items-center text-xs font-bold">
+                <span>${rem <= 0 ? 'Tiempo excedido' : 'Cronómetro 10 min en curso'}</span>
+                <span class="font-mono text-base tabular-nums">${rem <= 0 ? '+' : ''}${formatMMSS(rem)}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-semibold">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse"></span>
+                  Ubicación en vivo (${activeOrder.ubicacionFuente === 'gps' ? 'GPS real' : 'Ruta El Dorado'})
+                </span>
+                <span class="font-mono tabular-nums">~${distM} m · ${pct}%</span>
+              </div>
             </div>
           `;
         }
@@ -2771,7 +3041,7 @@
             <div class="space-y-2">
               ${activeOrder.estado === 'asignado' ? `
                 <button type="button" data-step-pickup="${activeOrder.id}" class="w-full min-h-[48px] px-4 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs sm:text-sm font-bold transition-colors">
-                  Recogido en tienda (Inicia cronómetro 10 min)
+                  Pedido Recogido (Inicia cronómetro 10 min)
                 </button>
               ` : `
                 <button type="button" data-step-deliver="${activeOrder.id}" class="w-full min-h-[48px] px-4 rounded-xl bg-[#14532D] hover:bg-green-900 text-white text-xs sm:text-sm font-bold transition-colors">
@@ -2796,15 +3066,15 @@
         const pickupBtn = activeWrap.querySelector('[data-step-pickup]');
         if (pickupBtn) {
           pickupBtn.addEventListener('click', async () => {
-            await engine.markOrderPickedUp(activeOrder.id);
-            showToast('Cronómetro de 10 minutos iniciado');
+            await handleCourierPickup(activeOrder);
           });
         }
         const deliverBtn = activeWrap.querySelector('[data-step-deliver]');
         if (deliverBtn) {
           deliverBtn.addEventListener('click', async () => {
+            stopCourierTracking();
             await engine.markOrderDelivered(activeOrder.id, msg.id);
-            showToast('Entrega completada. Calificación habilitada para el vecino.');
+            showToast('Entrega completada. Ubicación detenida y calificación habilitada.');
           });
         }
       }
@@ -3008,8 +3278,167 @@
     }
 
     // =========================================================================
-    // 14. CAMBIO DE ROLES Y EVENTOS GLOBALES
+    // 14. RASTREO EN VIVO DEL MENSAJERO, CAMBIO DE ROLES Y EVENTOS GLOBALES
     // =========================================================================
+    function getQuickGpsPosition(timeoutMs = 2200) {
+      return new Promise((resolve) => {
+        if (!('geolocation' in navigator)) {
+          resolve(null);
+          return;
+        }
+        let settled = false;
+        const done = (val) => {
+          if (!settled) {
+            settled = true;
+            resolve(val);
+          }
+        };
+        const fallbackTimer = setTimeout(() => done(null), timeoutMs + 250);
+        try {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              clearTimeout(fallbackTimer);
+              done([
+                Number(pos.coords.latitude.toFixed(6)),
+                Number(pos.coords.longitude.toFixed(6))
+              ]);
+            },
+            () => {
+              clearTimeout(fallbackTimer);
+              done(null);
+            },
+            { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 5000 }
+          );
+        } catch {
+          clearTimeout(fallbackTimer);
+          done(null);
+        }
+      });
+    }
+
+    function stopCourierTracking() {
+      if (courierTrackInterval) {
+        clearInterval(courierTrackInterval);
+        courierTrackInterval = null;
+      }
+      if (courierGeoWatchId !== null && 'geolocation' in navigator) {
+        try { navigator.geolocation.clearWatch(courierGeoWatchId); } catch {}
+        courierGeoWatchId = null;
+      }
+      activeTrackedOrderId = null;
+    }
+
+    function startCourierTracking(orderOrId, options = {}) {
+      const orderId = typeof orderOrId === 'string' ? orderOrId : orderOrId?.id;
+      const enableGeoWatch = Boolean(options.enableGeoWatch);
+      if (!orderId) return;
+
+      if (activeTrackedOrderId === orderId && courierTrackInterval) {
+        return;
+      }
+      stopCourierTracking();
+      activeTrackedOrderId = orderId;
+
+      let lastGeoPushAt = 0;
+
+      if (enableGeoWatch && 'geolocation' in navigator) {
+        try {
+          courierGeoWatchId = navigator.geolocation.watchPosition(
+            async (pos) => {
+              const liveOrder = appState.pedidos.find(p => p.id === orderId);
+              if (!liveOrder || liveOrder.estado !== 'en_camino') {
+                stopCourierTracking();
+                return;
+              }
+              const now = Date.now();
+              if (now - lastGeoPushAt < 4800) return;
+
+              const gpsCoords = [
+                Number(pos.coords.latitude.toFixed(6)),
+                Number(pos.coords.longitude.toFixed(6))
+              ];
+              const { originCoords, destCoords } = getOrderRouteEndpoints(liveOrder);
+              if (haversineMeters(gpsCoords, destCoords) > 20000) {
+                return;
+              }
+
+              lastGeoPushAt = now;
+              const totalDist = Math.max(40, haversineMeters(originCoords, destCoords));
+              const remDist = haversineMeters(gpsCoords, destCoords);
+              const progreso = Math.min(0.96, Math.max(0.08, Number((1 - remDist / totalDist).toFixed(2))));
+              await engine.updateOrderCourierLocation(orderId, gpsCoords, progreso, 'gps');
+            },
+            () => {
+              if (courierGeoWatchId !== null && 'geolocation' in navigator) {
+                try { navigator.geolocation.clearWatch(courierGeoWatchId); } catch {}
+                courierGeoWatchId = null;
+              }
+            },
+            { enableHighAccuracy: true, timeout: 6000, maximumAge: 4000 }
+          );
+        } catch {
+          courierGeoWatchId = null;
+        }
+      }
+
+      courierTrackInterval = setInterval(async () => {
+        const liveOrder = appState.pedidos.find(p => p.id === orderId);
+        if (!liveOrder || liveOrder.estado !== 'en_camino') {
+          stopCourierTracking();
+          return;
+        }
+        if (liveOrder.ubicacionFuente === 'gps' && Date.now() - (liveOrder.mensajeroUbicacionEn || 0) < 12000) {
+          return;
+        }
+        const { originCoords, destCoords } = getOrderRouteEndpoints(liveOrder);
+        const currentProg = Number(liveOrder.rutaProgreso || 0.06);
+        const nextProg = Math.min(0.95, Number((currentProg + 0.11).toFixed(2)));
+        const nextLat = originCoords[0] + (destCoords[0] - originCoords[0]) * nextProg;
+        const nextLng = originCoords[1] + (destCoords[1] - originCoords[1]) * nextProg;
+        await engine.updateOrderCourierLocation(
+          orderId,
+          [Number(nextLat.toFixed(6)), Number(nextLng.toFixed(6))],
+          nextProg,
+          'ruta_barrio'
+        );
+      }, 5500);
+    }
+
+    async function handleCourierPickup(order) {
+      if (!order) return;
+      const { originCoords, destCoords } = getOrderRouteEndpoints(order);
+      const gpsCoords = await getQuickGpsPosition(2000);
+      const useRealGps = Boolean(gpsCoords && haversineMeters(gpsCoords, destCoords) <= 20000);
+
+      const startCoords = useRealGps
+        ? gpsCoords
+        : [
+            Number((originCoords[0] + (destCoords[0] - originCoords[0]) * 0.06).toFixed(6)),
+            Number((originCoords[1] + (destCoords[1] - originCoords[1]) * 0.06).toFixed(6))
+          ];
+
+      await engine.markOrderPickedUp(order.id, {
+        origenCoords: originCoords,
+        destCoords,
+        mensajeroCoords: startCoords,
+        ubicacionFuente: useRealGps ? 'gps' : 'ruta_barrio'
+      });
+
+      startCourierTracking(order.id, { enableGeoWatch: true });
+      showToast('Cronómetro 10:00 iniciado. El vecino ya ve tu moto acercándose.');
+    }
+
+    function syncCourierTrackingLoop() {
+      const enCaminoOrder = appState.pedidos.find(p => p.estado === 'en_camino');
+      if (!enCaminoOrder) {
+        if (activeTrackedOrderId) stopCourierTracking();
+        return;
+      }
+      if (activeTrackedOrderId !== enCaminoOrder.id || !courierTrackInterval) {
+        startCourierTracking(enCaminoOrder.id, { enableGeoWatch: false });
+      }
+    }
+
     function switchRole(role) {
       activeRole = role;
       document.getElementById('view-vecino').classList.toggle('hidden', role !== 'vecino');
@@ -3032,6 +3461,13 @@
       });
 
       renderAll();
+      if (role === 'vecino') {
+        setTimeout(() => {
+          Object.values(vecinoTrackMaps).forEach(entry => {
+            try { entry.map.invalidateSize(); } catch {}
+          });
+        }, 100);
+      }
       checkPendingMandatoryRating();
     }
 
@@ -3115,6 +3551,8 @@
         ];
 
         const valorCompra = items.reduce((acc, it) => acc + it.precioEstimado * it.cantidad, 0);
+        const origenCoords = [Number(tienda.lat), Number(tienda.lng)];
+        const destCoords = getDefaultElDoradoDestCoords(tienda.id);
         await engine.createOrder({
           tipo: 'tienda',
           tiendaId: tienda.id,
@@ -3125,7 +3563,8 @@
           valorCompra,
           valorDomicilio: DOMICILIO_FIJO_BARRIO,
           direccionEntrega,
-          destCoords: null,
+          origenCoords,
+          destCoords,
           modalidad: sheetModality,
           notas,
           vecinoNombre,
@@ -3181,7 +3620,8 @@
           valorDomicilio: DOMICILIO_FIJO_BARRIO,
           puntoRecogida: puntoA,
           direccionEntrega: puntoB,
-          destCoords: null,
+          origenCoords: [Number((PILOT_CENTER[0] + 0.0005).toFixed(5)), Number((PILOT_CENTER[1] - 0.0006).toFixed(5))],
+          destCoords: getDefaultElDoradoDestCoords(null),
           valorDeclarado,
           modalidad: 'express',
           notas,
@@ -3332,6 +3772,9 @@
       });
       document.getElementById('btn-reset-confirm').addEventListener('click', async () => {
         authenticatedTiendaId = null;
+        stopCourierTracking();
+        destroyVecinoTrackingMaps(new Set());
+        lastTrackingRenderSig = '';
         await engine.resetDemo();
         resetBox.classList.add('hidden');
         resetBox.classList.remove('flex');
@@ -3349,11 +3792,13 @@
 
       engine.subscribe((nextState) => {
         appState = nextState;
+        syncCourierTrackingLoop();
         renderAll();
         checkPendingMandatoryRating();
       });
 
       await engine.init();
+      syncCourierTrackingLoop();
       switchRole('vecino');
 
       const splash = document.getElementById('app-splash');
