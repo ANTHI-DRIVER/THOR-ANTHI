@@ -45,6 +45,10 @@ function showFatalOverlay(title: string, detail: string) {
 }
 
 window.addEventListener('error', (event) => {
+  if (event.target && event.target !== window) {
+    // Ignore benign non-fatal resource errors (e.g. blocked fonts/images)
+    return;
+  }
   const errDetail = event.error instanceof Error
     ? `${event.error.name}: ${event.error.message}\n${event.error.stack || ''}`
     : event.message || 'Error de ejecución desconocido';
