@@ -29,6 +29,51 @@
   </head>
   <body class="bg-[#F4F7F4] text-slate-900 antialiased">
     <div id="root"></div>
+    <script>
+      (function () {
+        function paintBootError(title, detail) {
+          var box = document.getElementById('anthi-boot-error');
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'anthi-boot-error';
+            box.setAttribute('role', 'alert');
+            box.style.cssText =
+              'position:fixed;inset:12px;z-index:999999;max-width:720px;max-height:90vh;margin:auto;overflow:auto;' +
+              'background:#fef2f2;border:2px solid #dc2626;border-radius:14px;padding:18px;' +
+              'font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#7f1d1d;box-shadow:0 12px 32px rgba(0,0,0,0.22);';
+            (document.body || document.documentElement).appendChild(box);
+          }
+          var heading = document.createElement('h2');
+          heading.style.cssText = 'margin:0 0 8px 0;font-size:15px;font-weight:800;color:#991b1b;font-family:system-ui,sans-serif;';
+          heading.textContent = title;
+          var pre = document.createElement('pre');
+          pre.style.cssText = 'margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.45;';
+          pre.textContent = String(detail || 'Error desconocido');
+          box.innerHTML = '';
+          box.appendChild(heading);
+          box.appendChild(pre);
+        }
+
+        window.__paintBootError = paintBootError;
+
+        window.onerror = function (message, source, lineno, colno, error) {
+          var detail =
+            (error && (error.stack || error.message)) ||
+            String(message) + (source ? '\nEn: ' + source + ':' + lineno + ':' + colno : '');
+          paintBootError('Error de arranque en ANTHI Thor (window.onerror)', detail);
+          return false;
+        };
+
+        window.onunhandledrejection = function (event) {
+          var reason = event && event.reason;
+          var detail =
+            reason && (reason.stack || reason.message)
+              ? reason.stack || reason.message
+              : String(reason || 'Promesa rechazada sin detalle');
+          paintBootError('Promesa rechazada en ANTHI Thor (unhandledrejection)', detail);
+        };
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
