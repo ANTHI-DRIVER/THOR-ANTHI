@@ -37,6 +37,9 @@ interface AdminViewProps {
   onDeleteOrder: (orderId: string) => void;
   onLoadSampleOrders: () => void;
   onResetJornada: () => void;
+  syncStatus?: 'conectando' | 'conectado' | 'fallback';
+  syncError?: string | null;
+  onSeedCloudCatalog?: () => void;
   onNotify: (msg: string, tone?: 'ok' | 'warn' | 'err') => void;
 }
 
@@ -62,6 +65,9 @@ export function AdminView({
   onDeleteOrder,
   onLoadSampleOrders,
   onResetJornada,
+  syncStatus = 'fallback',
+  syncError = null,
+  onSeedCloudCatalog,
   onNotify,
 }: AdminViewProps) {
   const [pinInput, setPinInput] = useState('');
@@ -791,6 +797,30 @@ export function AdminView({
                 className="w-full min-h-[46px] px-3 rounded-xl border border-slate-300 text-sm font-mono"
               />
             </label>
+          </div>
+
+          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-bold text-sm text-slate-900">
+                Sincronización Firebase (thor-anthi)
+              </p>
+              <p className="text-xs text-slate-600">
+                {syncStatus === 'conectado'
+                  ? 'Conectado en tiempo real a Firestore.'
+                  : syncStatus === 'conectando'
+                    ? 'Conectando a Firestore (catálogo local activo)...'
+                    : `Modo respaldo local activo${syncError ? ` (${syncError})` : ''}.`}
+              </p>
+            </div>
+            {onSeedCloudCatalog && (
+              <button
+                type="button"
+                onClick={onSeedCloudCatalog}
+                className="min-h-[44px] px-4 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold"
+              >
+                Subir catálogo inicial a Firestore
+              </button>
+            )}
           </div>
 
           <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">

@@ -25,6 +25,19 @@ import {
   updateOrderStatus,
   updatePresaleConfig,
 } from './services/store';
+import {
+  SyncStatus,
+  deleteOrderRemote,
+  deleteProductRemote,
+  patchOrderRemote,
+  saveJornadaSettingsRemote,
+  saveOrderRemote,
+  saveProductRemote,
+  seedCatalogRemote,
+  subscribeJornadaSettings,
+  subscribeOrders,
+  subscribeProducts,
+} from './services/firestoreSync';
 import { BrandEmblem } from './components/BrandEmblem';
 import { VecinoView } from './components/VecinoView';
 import { MiniAbastosView } from './components/MiniAbastosView';
@@ -54,6 +67,8 @@ export default function App() {
   const [role, setRole] = useState<Role>('vecino');
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('conectando');
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const persist = useCallback((updater: (prev: AppState) => AppState) => {
     setState((prev) => {
@@ -63,7 +78,8 @@ export default function App() {
     });
   }, []);
 
-  // Inicialización segura (fallback a Combo Vecino local si falla almacenamiento o red)
+  // Inicialización segura + suscripción en tiempo real a Firestore (thor-anthi)
+  // con fallback automático al catálogo local del Combo Vecino si hay error o permission-denied.
   useEffect(() => {
     let active = true;
     safeLoadStateWithFallback()
@@ -71,8 +87,48 @@ export default function App() {
         if (active) setState(loaded);
       })
       .catch((err) => {
-        console.warn('[ANTHI Thor] Fallback seguro activado:', err);
+        console.warn('[THOR por ANTHI] Fallback seguro activado:', err);
       });
+
+    const handleStatus = (status: SyncStatus, error?: string) => {
+      if (!active) return;
+      if (status === 'fallback') {
+        setSyncStatus('fallback');
+        if (error) setSyncError(error);
+      } else if (status === 'conectado') {
+        setSyncStatus('conectado');
+        setSyncError(null);
+      }
+    };
+
+    const unsubProducts = subscribeProducts((remoteProducts) => {
+      if (!active) return;
+      persist((prev) => ({
+        ...prev,
+        products: remoteProducts,
+      }));
+    }, handleStatus);
+
+    const unsubOrders = subscribeOrders((remoteOrders) => {
+      if (!active) return;
+      persist((prev) => ({
+        ...prev,
+        orders: remoteOrders,
+      }));
+    }, handleStatus);
+
+    const unsubSettings = subscribeJornadaSettings((remoteSettings) => {
+      if (!active) return;
+      persist((prev) => ({
+        ...prev,
+        config: remoteSettings.config
+          ? { ...prev.config, ...remoteSettings.config }
+          : prev.config,
+        profitSplit: remoteSettings.profitSplit
+          ? { ...prev.profitSplit, ...remoteSettings.profitSplit }
+          : prev.profitSplit,
+      }));
+    }, handleStatus);
 
     const onStorage = (e: StorageEvent) => {
       if (e.key === getStorageKey()) {
@@ -82,9 +138,12 @@ export default function App() {
     window.addEventListener('storage', onStorage);
     return () => {
       active = false;
+      unsubProducts();
+      unsubOrders();
+      unsubSettings();
       window.removeEventListener('storage', onStorage);
     };
-  }, []);
+  }, [persist]);
 
   const notify = useCallback((message: string, tone: 'ok' | 'warn' | 'err' = 'ok') => {
     const id = Date.now() + Math.random();
@@ -111,6 +170,7 @@ export default function App() {
         ...prev,
         orders: [order, ...prev.orders],
       }));
+      void saveOrderRemote(order);
       return order;
     },
     [state.products, persist],
@@ -118,43 +178,52 @@ export default function App() {
 
   const handleUpdateOrderStatus = useCallback(
     (orderId: string, status: OrderStatus) => {
+      const now = Date.now();
       persist((prev) => ({
         ...prev,
         orders: updateOrderStatus(prev.orders, orderId, status),
       }));
+      void patchOrderRemote(orderId, {
+        estado: status,
+        updatedAt: now,
+        ...(status === 'Entregado' ? { deliveredAt: now } : {}),
+      });
     },
     [persist],
   );
 
   const handleTogglePackingLine = useCallback(
     (orderId: string, lineId: string) => {
+      const current = state.orders.find((o) => o.id === orderId);
+      const nextChecks = current
+        ? { ...current.checklistEmpaque, [lineId]: !current.checklistEmpaque[lineId] }
+        : { [lineId]: true };
+      const now = Date.now();
       persist((prev) => ({
         ...prev,
-        orders: prev.orders.map((ord) => {
-          if (ord.id !== orderId) return ord;
-          const nextChecks = {
-            ...ord.checklistEmpaque,
-            [lineId]: !ord.checklistEmpaque[lineId],
-          };
-          return { ...ord, checklistEmpaque: nextChecks, updatedAt: Date.now() };
-        }),
+        orders: prev.orders.map((ord) =>
+          ord.id === orderId ? { ...ord, checklistEmpaque: nextChecks, updatedAt: now } : ord,
+        ),
       }));
+      void patchOrderRemote(orderId, { checklistEmpaque: nextChecks, updatedAt: now });
     },
-    [persist],
+    [state.orders, persist],
   );
 
   const handleTogglePaymentConfirmed = useCallback(
     (orderId: string) => {
+      const current = state.orders.find((o) => o.id === orderId);
+      const nextVal = current ? !current.pagoConfirmado : true;
+      const now = Date.now();
       persist((prev) => ({
         ...prev,
         orders: prev.orders.map((ord) =>
-          ord.id === orderId
-            ? { ...ord, pagoConfirmado: !ord.pagoConfirmado, updatedAt: Date.now() }
-            : ord,
+          ord.id === orderId ? { ...ord, pagoConfirmado: nextVal, updatedAt: now } : ord,
         ),
       }));
+      void patchOrderRemote(orderId, { pagoConfirmado: nextVal, updatedAt: now });
     },
-    [persist],
+    [state.orders, persist],
   );
 
   const handleDeleteOrder = useCallback(
@@ -163,6 +232,7 @@ export default function App() {
         ...prev,
         orders: prev.orders.filter((ord) => ord.id !== orderId),
       }));
+      void deleteOrderRemote(orderId);
     },
     [persist],
   );
@@ -186,28 +256,37 @@ export default function App() {
 
   const handleToggleProductAvailability = useCallback(
     (productId: string) => {
+      const existing = state.products.find((p) => p.id === productId);
+      if (!existing) return;
+      const updated: Product = {
+        ...existing,
+        disponible: !existing.disponible,
+        updatedAt: Date.now(),
+      };
       persist((prev) => ({
         ...prev,
-        products: prev.products.map((p) =>
-          p.id === productId
-            ? { ...p, disponible: !p.disponible, updatedAt: Date.now() }
-            : p,
-        ),
+        products: prev.products.map((p) => (p.id === productId ? updated : p)),
       }));
+      void saveProductRemote(updated);
     },
-    [persist],
+    [state.products, persist],
   );
 
   const handleUpdateProduct = useCallback(
     (productId: string, patch: Partial<Product>) => {
+      const existing = state.products.find((p) => p.id === productId);
+      const now = Date.now();
       persist((prev) => ({
         ...prev,
         products: prev.products.map((p) =>
-          p.id === productId ? { ...p, ...patch, updatedAt: Date.now() } : p,
+          p.id === productId ? { ...p, ...patch, updatedAt: now } : p,
         ),
       }));
+      if (existing) {
+        void saveProductRemote({ ...existing, ...patch, updatedAt: now });
+      }
     },
-    [persist],
+    [state.products, persist],
   );
 
   const handleAddProduct = useCallback(
@@ -221,6 +300,7 @@ export default function App() {
         ...prev,
         products: [...prev.products, created],
       }));
+      void saveProductRemote(created);
     },
     [persist],
   );
@@ -231,18 +311,21 @@ export default function App() {
         ...prev,
         products: prev.products.filter((p) => p.id !== productId),
       }));
+      void deleteProductRemote(productId);
     },
     [persist],
   );
 
   const handleUpdateConfig = useCallback(
     (patch: Partial<PresaleConfig>) => {
+      const nextConfig = updatePresaleConfig(state.config, patch);
       persist((prev) => ({
         ...prev,
-        config: updatePresaleConfig(prev.config, patch),
+        config: nextConfig,
       }));
+      void saveJornadaSettingsRemote({ config: nextConfig });
     },
-    [persist],
+    [state.config, persist],
   );
 
   const handleUpdateProfitSplit = useCallback(
@@ -251,9 +334,23 @@ export default function App() {
         ...prev,
         profitSplit,
       }));
+      void saveJornadaSettingsRemote({ profitSplit });
     },
     [persist],
   );
+
+  const handleSeedCloudCatalog = useCallback(async () => {
+    const res = await seedCatalogRemote(state.products, state.config, state.profitSplit);
+    if (res.ok) {
+      setSyncStatus('conectado');
+      setSyncError(null);
+      notify('Catálogo Combo Vecino y configuración subidos a Firestore');
+    } else {
+      setSyncStatus('fallback');
+      setSyncError(res.error || 'error');
+      notify(`No se pudo escribir en Firestore (${res.error}). Datos activos en modo local.`, 'warn');
+    }
+  }, [state.products, state.config, state.profitSplit, notify]);
 
   const handleLoadSampleOrders = useCallback(() => {
     persist((prev) => ({
@@ -378,6 +475,9 @@ export default function App() {
             onDeleteOrder={handleDeleteOrder}
             onLoadSampleOrders={handleLoadSampleOrders}
             onResetJornada={handleResetJornada}
+            syncStatus={syncStatus}
+            syncError={syncError}
+            onSeedCloudCatalog={handleSeedCloudCatalog}
             onNotify={notify}
           />
         )}
