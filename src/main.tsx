@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.tsx';
-import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import App from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
 
 function showRedBootError(title: string, detail: string) {
@@ -21,7 +21,8 @@ function showRedBootError(title: string, detail: string) {
     'background:#fef2f2;border:2px solid #dc2626;border-radius:14px;padding:18px;' +
     'font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#7f1d1d;';
   const heading = document.createElement('h2');
-  heading.style.cssText = 'margin:0 0 8px 0;font-size:15px;font-weight:800;color:#991b1b;font-family:system-ui,sans-serif;';
+  heading.style.cssText =
+    'margin:0 0 8px 0;font-size:15px;font-weight:800;color:#991b1b;font-family:system-ui,sans-serif;';
   heading.textContent = title;
   const pre = document.createElement('pre');
   pre.style.cssText = 'margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;';
@@ -45,7 +46,8 @@ try {
     </StrictMode>,
   );
 } catch (err) {
-  const detail = err instanceof Error ? `${err.name}: ${err.message}\n${err.stack || ''}` : String(err);
+  const detail =
+    err instanceof Error ? `${err.name}: ${err.message}\n${err.stack || ''}` : String(err);
   console.error('[THOR por ANTHI] Fallo al montar #root:', err);
   showRedBootError('Error al montar ANTHI Thor en #root', detail);
 }
