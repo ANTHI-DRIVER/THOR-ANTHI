@@ -63,32 +63,143 @@ function defaultState(): AppState {
   };
 }
 
+function sanitizeProduct(raw: unknown): Product | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const p = raw as Partial<Product>;
+  if (!p.id || !p.nombre || !p.categoria) return null;
+  const validCategories = new Set(['Combo', 'Revuelto', 'Grano', 'Huevo']);
+  if (!validCategories.has(p.categoria)) return null;
+  return {
+    id: String(p.id),
+    nombre: String(p.nombre),
+    categoria: p.categoria,
+    pesoUnidad: String(p.pesoUnidad || 'Unidad'),
+    precioVenta: Number.isFinite(Number(p.precioVenta)) ? Number(p.precioVenta) : 0,
+    costoMayorista: Number.isFinite(Number(p.costoMayorista)) ? Number(p.costoMayorista) : 0,
+    costoLogistica: Number.isFinite(Number(p.costoLogistica)) ? Number(p.costoLogistica) : 0,
+    disponible: typeof p.disponible === 'boolean' ? p.disponible : true,
+    destacado: Boolean(p.destacado),
+    descripcion: p.descripcion ? String(p.descripcion) : undefined,
+    supplyKey: p.supplyKey ? String(p.supplyKey) : undefined,
+    cantidadBase: Number.isFinite(Number(p.cantidadBase)) ? Number(p.cantidadBase) : undefined,
+    unidadBase: p.unidadBase,
+    componentes: Array.isArray(p.componentes) ? p.componentes : undefined,
+    updatedAt: Number.isFinite(Number(p.updatedAt)) ? Number(p.updatedAt) : Date.now(),
+  };
+}
+
+function sanitizeOrder(raw: unknown): Order | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Partial<Order>;
+  if (!o.id || !o.codigo || !Array.isArray(o.items)) return null;
+  const validStatuses = new Set(['Pendiente', 'En alistamiento', 'Listo para entrega', 'Entregado']);
+  const estado = o.estado && validStatuses.has(o.estado) ? o.estado : 'Pendiente';
+  return {
+    id: String(o.id),
+    codigo: String(o.codigo),
+    vecinoNombre: String(o.vecinoNombre || 'Vecino'),
+    direccion: String(o.direccion || ''),
+    telefono: String(o.telefono || ''),
+    metodoPago:
+      o.metodoPago === 'Daviplata' || o.metodoPago === 'Efectivo al recibir'
+        ? o.metodoPago
+        : 'Nequi',
+    pagoConfirmado: Boolean(o.pagoConfirmado),
+    notas: String(o.notas || ''),
+    items: o.items.filter((it) => it && typeof it === 'object' && it.productId),
+    totalVenta: Number.isFinite(Number(o.totalVenta)) ? Number(o.totalVenta) : 0,
+    totalCostoMayorista: Number.isFinite(Number(o.totalCostoMayorista))
+      ? Number(o.totalCostoMayorista)
+      : 0,
+    totalLogistica: Number.isFinite(Number(o.totalLogistica)) ? Number(o.totalLogistica) : 0,
+    utilidadNeta: Number.isFinite(Number(o.utilidadNeta)) ? Number(o.utilidadNeta) : 0,
+    estado,
+    checklistEmpaque:
+      o.checklistEmpaque && typeof o.checklistEmpaque === 'object' ? o.checklistEmpaque : {},
+    createdAt: Number.isFinite(Number(o.createdAt)) ? Number(o.createdAt) : Date.now(),
+    updatedAt: Number.isFinite(Number(o.updatedAt)) ? Number(o.updatedAt) : Date.now(),
+    deliveredAt: Number.isFinite(Number(o.deliveredAt)) ? Number(o.deliveredAt) : undefined,
+  };
+}
+
 export function loadAppState(): AppState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return defaultState();
+    }
+    const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    const parsed = JSON.parse(raw) as Partial<AppState>;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return defaultState();
+    const data = parsed as Partial<AppState>;
+
+    const sanitizedProducts = Array.isArray(data.products)
+      ? data.products.map(sanitizeProduct).filter((p): p is Product => p !== null)
+      : [];
+
+    // Ensure Combo Vecino fallback is always available if catalog is empty or corrupted
+    const hasCombo = sanitizedProducts.some((p) => p.categoria === 'Combo');
     const products =
-      Array.isArray(parsed.products) && parsed.products.length > 0
-        ? parsed.products
-        : INITIAL_PRODUCTS.map((p) => ({ ...p }));
+      sanitizedProducts.length === 0
+        ? INITIAL_PRODUCTS.map((p) => ({ ...p }))
+        : hasCombo
+          ? sanitizedProducts
+          : [{ ...INITIAL_PRODUCTS[0] }, ...sanitizedProducts];
+
+    const orders = Array.isArray(data.orders)
+      ? data.orders.map(sanitizeOrder).filter((o): o is Order => o !== null)
+      : [];
+
+    const configObj =
+      data.config && typeof data.config === 'object' ? data.config : {};
+    const splitObj =
+      data.profitSplit && typeof data.profitSplit === 'object' ? data.profitSplit : {};
+    const checksObj =
+      data.centroabastosChecks && typeof data.centroabastosChecks === 'object'
+        ? data.centroabastosChecks
+        : {};
+
     return {
       products,
-      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-      config: { ...INITIAL_CONFIG, ...(parsed.config || {}) },
-      profitSplit: { ...DEFAULT_PROFIT_SPLIT, ...(parsed.profitSplit || {}) },
-      centroabastosChecks: parsed.centroabastosChecks || {},
+      orders,
+      config: { ...INITIAL_CONFIG, ...configObj },
+      profitSplit: { ...DEFAULT_PROFIT_SPLIT, ...splitObj },
+      centroabastosChecks: checksObj,
     };
-  } catch {
+  } catch (err) {
+    console.warn('[ANTHI Thor] Fallback a datos locales de Combo Vecino:', err);
     return defaultState();
   }
 }
 
 export function saveAppState(state: AppState): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
   } catch {
     // ignore quota errors
+  }
+}
+
+export async function safeLoadStateWithFallback(): Promise<{
+  state: AppState;
+  source: 'local';
+  warning?: string;
+}> {
+  try {
+    // Firebase/Firestore permanece desactivado hasta que el usuario lo active;
+    // cualquier fallo o ausencia de red hace fallback seguro al catálogo local del Combo Vecino.
+    const state = loadAppState();
+    return { state, source: 'local' };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn('[ANTHI Thor] Fallo inicializando datos, usando Combo Vecino local:', msg);
+    return {
+      state: defaultState(),
+      source: 'local',
+      warning: msg,
+    };
   }
 }
 

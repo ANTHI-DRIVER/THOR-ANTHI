@@ -20,6 +20,7 @@ import {
   getStorageKey,
   loadAppState,
   makeOrderFromCart,
+  safeLoadStateWithFallback,
   saveAppState,
   updateOrderStatus,
   updatePresaleConfig,
@@ -62,15 +63,27 @@ export default function App() {
     });
   }, []);
 
-  // Sincronización instantánea entre pestañas del navegador
+  // Inicialización segura (fallback a Combo Vecino local si falla almacenamiento o red)
   useEffect(() => {
+    let active = true;
+    safeLoadStateWithFallback()
+      .then(({ state: loaded }) => {
+        if (active) setState(loaded);
+      })
+      .catch((err) => {
+        console.warn('[ANTHI Thor] Fallback seguro activado:', err);
+      });
+
     const onStorage = (e: StorageEvent) => {
       if (e.key === getStorageKey()) {
         setState(loadAppState());
       }
     };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    return () => {
+      active = false;
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   const notify = useCallback((message: string, tone: 'ok' | 'warn' | 'err' = 'ok') => {
